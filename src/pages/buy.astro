@@ -1,0 +1,70 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import LeadForm from '@/components/LeadForm.astro';
+import FAQ from '@/components/FAQ.astro';
+import Icon from '@/components/Icon.astro';
+import WhatsAppButton from '@/components/WhatsAppButton.astro';
+import { faqSchema } from '@/lib/schema';
+
+const steps = [
+  { title: 'Free buyer consultation', text: 'We talk through your goals, budget, timeline and must-haves, and I explain how buying works in Alberta.' },
+  { title: 'Get pre-approved', text: 'I connect you with trusted mortgage professionals so you know exactly what you can afford.' },
+  { title: 'Search & tour', text: 'Instant MLS® alerts, plus early access to coming-soon and off-market homes when available. Then we tour your favourites.' },
+  { title: 'Offer & negotiate', text: 'A market analysis for every home you love, and a strategy that protects you with the right conditions.' },
+  { title: 'Inspection & conditions', text: 'Home inspection, financing and condo-document review, handled on schedule.' },
+  { title: 'Keys in hand', text: 'I coordinate with your lawyer and lender all the way to possession day, and I’m here after you move in.' },
+];
+
+const faq = [
+  { q: 'How much does it cost to use a buyer’s agent in Calgary?', a: 'Buyer agency compensation is set out in a written buyer agreement. In many transactions it is paid from the seller’s proceeds, but the details vary. I’ll explain exactly how it works before you commit to anything.' },
+  { q: 'How much do I need for a down payment?', a: 'In Canada, the minimum down payment is generally 5% on the first portion of the purchase price, with higher minimums on amounts above certain thresholds and 20% for homes over the insured-mortgage limit. A mortgage professional can confirm your exact numbers.' },
+  { q: 'Is there a land transfer tax in Alberta?', a: 'No. Alberta does not have a provincial land transfer tax. Buyers pay land titles and mortgage registration fees instead, which are typically much lower.' },
+  { q: 'What conditions should I include in my offer?', a: 'Common conditions include financing, a home inspection and, for condos, a review of the condo documents. The right mix depends on the property and the market, and we’ll decide together.' },
+];
+---
+
+<BaseLayout
+  title="Buying a Home in Calgary | Buyer’s Agent Services"
+  description="Buying a home in Calgary or area? Get expert guidance from pre-approval to possession, with instant MLS® alerts, sharp negotiation and local insight."
+  breadcrumbs={[{ name: 'Buy', href: '/buy' }]}
+  schema={[faqSchema(faq)]}
+>
+  <PageHeader
+    eyebrow="For buyers"
+    title="Buy your next home with a local expert"
+    lead="Calgary's market moves fast. You'll have someone in your corner who knows the neighbourhoods, prices homes accurately and negotiates hard for you."
+  >
+    <div class="mt-8 flex flex-wrap gap-3">
+      <a href="/search" class="btn-primary"><Icon name="search" class="h-4 w-4" /> Start your search</a>
+      <WhatsAppButton variant="inline" message="Hi! I'm thinking about buying a home and would love to chat." />
+    </div>
+  </PageHeader>
+
+  <section class="container-x">
+    <h2 class="text-2xl font-semibold sm:text-3xl">How buying with me works</h2>
+    <ol class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        steps.map((s, i) => (
+          <li class="card p-6">
+            <span class="font-display text-3xl font-semibold text-accent">{String(i + 1).padStart(2, '0')}</span>
+            <h3 class="mt-3 text-lg font-semibold">{s.title}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-ink-soft">{s.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <div class="container-x mt-20 grid gap-12 lg:grid-cols-12">
+    <div class="lg:col-span-7">
+      <FAQ items={faq} title="Buyer FAQ" />
+      <p class="mt-6 text-sm text-ink-soft">
+        Want more detail? Read the <a href="/blog/buying-a-home-in-calgary" class="font-medium text-accent hover:underline">step-by-step guide to buying a home in Calgary</a>, or browse <a href="/communities" class="font-medium text-accent hover:underline">community guides</a>.
+      </p>
+    </div>
+    <div class="lg:col-span-5">
+      <LeadForm source="Buy page" variant="buyer" heading="Book a free buyer consultation" submitLabel="Book my consultation" />
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,164 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Hero from '@/components/Hero.astro';
+import CommunityCard from '@/components/CommunityCard.astro';
+import CTASection from '@/components/CTASection.astro';
+import Icon from '@/components/Icon.astro';
+import IdxFrame from '@/components/IdxFrame.astro';
+import { site } from '@/config/site';
+import { websiteSchema } from '@/lib/schema';
+
+const communities = (await getCollection('communities')).sort((a, b) => a.data.order - b.data.order);
+const featured = communities.filter((c) => c.data.featured).slice(0, 6);
+const posts = (await getCollection('blog')).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()).slice(0, 3);
+
+const services = [
+  { icon: 'key', title: 'Buy with confidence', text: 'Neighbourhood insight, offer strategy and condo-doc reviews so you buy the right home at the right price.', href: '/buy' },
+  { icon: 'chart', title: 'Sell for more', text: 'Data-driven pricing, professional photography and targeted marketing that gets your home in front of serious buyers.', href: '/sell' },
+  { icon: 'home', title: 'Know your home’s value', text: 'A free, no-obligation valuation based on recent sales in your community, not an automated guess.', href: '/home-valuation' },
+] as const;
+
+const testimonials = [
+  { quote: 'Placeholder testimonial. Replace with a real client review. Responsive, knowledgeable and made the whole process stress-free.', name: 'Client Name', area: 'Bought in Mahogany' },
+  { quote: 'Placeholder testimonial. Replace with a real client review. Priced our home perfectly and we had multiple offers in the first week.', name: 'Client Name', area: 'Sold in Kensington' },
+  { quote: 'Placeholder testimonial. Replace with a real client review. Helped us compare Airdrie and Calgary and find the perfect family home.', name: 'Client Name', area: 'Bought in Airdrie' },
+];
+---
+
+<BaseLayout
+  title={`${site.agentName} | Calgary Real Estate & MLS® Home Search`}
+  description={site.description}
+  schema={[websiteSchema(Astro.site)]}
+>
+  <Hero />
+
+  <!-- Datalist for hero search suggestions -->
+  <datalist id="hero-areas">
+    {communities.map((c) => <option value={c.data.name} />)}
+  </datalist>
+
+  <!-- Services -->
+  <section class="container-x relative z-10 -mt-24 grid gap-5 md:grid-cols-3">
+    {
+      services.map((s) => (
+        <a href={s.href} class="card group p-7 transition-transform hover:-translate-y-1">
+          <span class="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-accent-soft text-accent">
+            <Icon name={s.icon} class="h-6 w-6" />
+          </span>
+          <h2 class="mt-5 text-xl font-semibold">{s.title}</h2>
+          <p class="mt-2 text-sm leading-relaxed text-ink-soft">{s.text}</p>
+          <span class="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-accent">
+            Learn more <Icon name="arrow" class="h-4 w-4 transition-transform group-hover:translate-x-1" />
+          </span>
+        </a>
+      ))
+    }
+  </section>
+
+  <!-- Featured communities -->
+  <section class="container-x mt-24">
+    <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+      <div>
+        <p class="eyebrow">Neighbourhood guides</p>
+        <h2 class="mt-3 text-3xl font-semibold sm:text-4xl">Explore Calgary-area communities</h2>
+        <p class="mt-3 max-w-2xl text-ink-soft">From inner-city condos to lake communities and mountain towns, see what it's like to live there and browse live listings.</p>
+      </div>
+      <a href="/communities" class="btn-outline shrink-0">All communities</a>
+    </div>
+    <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {featured.map((c) => <CommunityCard community={c} />)}
+    </div>
+  </section>
+
+  <!-- Listings preview -->
+  <section class="container-x mt-24">
+    <div class="mb-8 max-w-2xl">
+      <p class="eyebrow">Live listings</p>
+      <h2 class="mt-3 text-3xl font-semibold sm:text-4xl">Search every home for sale</h2>
+      <p class="mt-3 text-ink-soft">Filter by price, beds, community and more. Data comes straight from the Pillar 9 MLS® system used by Calgary-area REALTORS®.</p>
+    </div>
+    <IdxFrame height="720px" />
+  </section>
+
+  <!-- About teaser -->
+  <section class="container-x mt-24 grid items-center gap-12 lg:grid-cols-2">
+    <div class="relative">
+      <div class="aspect-[4/5] max-w-md overflow-hidden rounded-3xl bg-gradient-to-br from-sand to-accent-soft">
+        <!-- Replace with: <img src="/agent.jpg" alt="Amandeep Singh, Calgary REALTOR®" class="h-full w-full object-cover" /> -->
+        <div class="flex h-full items-center justify-center text-center text-sm text-muted">
+          <span><Icon name="camera" class="mx-auto mb-2 h-8 w-8" />Your headshot here<br /><code class="text-xs">/public/agent.jpg</code></span>
+        </div>
+      </div>
+      <div class="card absolute -bottom-6 right-0 p-5 sm:right-10">
+        <p class="font-display text-3xl font-semibold text-ink">100+</p>
+        <p class="text-xs text-muted">Happy clients (placeholder)</p>
+      </div>
+    </div>
+    <div>
+      <p class="eyebrow">Meet your REALTOR®</p>
+      <h2 class="mt-3 text-3xl font-semibold sm:text-4xl">Local expertise. Honest advice.</h2>
+      <p class="mt-5 leading-relaxed text-ink-soft">
+        Hi, I'm {site.agentName}. I help buyers and sellers across Calgary and the surrounding communities make confident real estate decisions. Whether you're buying your first condo, moving up to a family home, or selling a property you've loved for years, you'll get clear communication, sharp negotiation and a plan built around your goals.
+      </p>
+      <ul class="mt-6 space-y-3 text-sm">
+        {['Deep knowledge of Calgary, Airdrie, Cochrane, Chestermere, Okotoks & Canmore', 'Fast responses by phone, text, email or WhatsApp', 'Trusted network of lenders, inspectors and lawyers'].map((t) => (
+          <li class="flex items-start gap-3"><Icon name="check" class="mt-0.5 h-5 w-5 shrink-0 text-accent" />{t}</li>
+        ))}
+      </ul>
+      <a href="/about" class="btn-dark mt-8">More about me</a>
+    </div>
+  </section>
+
+  <!-- Testimonials -->
+  <section class="mt-28 bg-sand py-20">
+    <div class="container-x">
+      <div class="max-w-2xl">
+        <p class="eyebrow">Client stories</p>
+        <h2 class="mt-3 text-3xl font-semibold sm:text-4xl">What clients say</h2>
+      </div>
+      <div class="mt-10 grid gap-6 md:grid-cols-3">
+        {
+          testimonials.map((t) => (
+            <figure class="card flex flex-col p-7">
+              <div class="flex gap-0.5 text-accent" aria-label="5 out of 5 stars">
+                {[1, 2, 3, 4, 5].map(() => <Icon name="star" class="h-4 w-4 fill-current" />)}
+              </div>
+              <blockquote class="mt-4 flex-1 text-ink-soft">“{t.quote}”</blockquote>
+              <figcaption class="mt-6 text-sm">
+                <span class="font-semibold text-ink">{t.name}</span>
+                <span class="block text-muted">{t.area}</span>
+              </figcaption>
+            </figure>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Blog -->
+  <section class="container-x mt-24">
+    <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+      <div>
+        <p class="eyebrow">Market insights</p>
+        <h2 class="mt-3 text-3xl font-semibold sm:text-4xl">Guides & articles</h2>
+      </div>
+      <a href="/blog" class="btn-outline shrink-0">Read the blog</a>
+    </div>
+    <div class="mt-10 grid gap-6 md:grid-cols-3">
+      {
+        posts.map((p) => (
+          <a href={`/blog/${p.id}`} class="card group p-7 transition-transform hover:-translate-y-1">
+            <time datetime={p.data.pubDate.toISOString()} class="text-xs text-muted">
+              {p.data.pubDate.toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })}
+            </time>
+            <h3 class="mt-3 text-xl font-semibold group-hover:text-accent">{p.data.title}</h3>
+            <p class="mt-2 text-sm text-ink-soft">{p.data.description}</p>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+
+  <CTASection />
+</BaseLayout>

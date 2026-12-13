@@ -1,0 +1,40 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import LeadForm from '@/components/LeadForm.astro';
+import Icon from '@/components/Icon.astro';
+import WhatsAppButton from '@/components/WhatsAppButton.astro';
+---
+
+<BaseLayout
+  title="Free Home Valuation Calgary | What’s My Home Worth?"
+  description="Find out what your Calgary, Airdrie, Cochrane, Chestermere or Okotoks home is worth. Free, no-obligation valuation from a local REALTOR® based on recent sales."
+  breadcrumbs={[{ name: 'Home Valuation', href: '/home-valuation' }]}
+  whatsappMessage="Hi! I'd like a free valuation for my home."
+>
+  <section class="container-x grid gap-12 pb-4 pt-8 sm:pt-12 lg:grid-cols-2 lg:items-start">
+    <div>
+      <p class="eyebrow">Free home valuation</p>
+      <h1 class="mt-3 text-4xl font-semibold leading-[1.1] sm:text-5xl">What's your home worth in today's market?</h1>
+      <p class="mt-5 text-lg leading-relaxed text-ink-soft">
+        Online estimates can be off by tens of thousands of dollars. Get an accurate, personalized valuation based on recent sales, active competition and your home's unique features, free and with no obligation.
+      </p>
+      <ul class="mt-8 space-y-4">
+        {
+          [
+            'Comparable sales from your community',
+            'Analysis of current competing listings',
+            'Upgrades and features that add value',
+            'Recommended pricing strategy if you decide to sell',
+          ].map((t) => (
+            <li class="flex items-start gap-3"><Icon name="check" class="mt-0.5 h-5 w-5 shrink-0 text-accent" />{t}</li>
+          ))
+        }
+      </ul>
+      <div class="mt-8">
+        <p class="text-sm text-muted">Prefer to chat?</p>
+        <div class="mt-3"><WhatsAppButton variant="inline" message="Hi! I'd like a free valuation for my home." label="Request on WhatsApp" /></div>
+      </div>
+    </div>
+    <LeadForm source="Home valuation page" variant="valuation" heading="Request your valuation" />
+  </section>
+</BaseLayout>

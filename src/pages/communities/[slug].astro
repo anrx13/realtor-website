@@ -1,0 +1,154 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import IdxFrame from '@/components/IdxFrame.astro';
+import LeadForm from '@/components/LeadForm.astro';
+import FAQ from '@/components/FAQ.astro';
+import CommunityCard from '@/components/CommunityCard.astro';
+import WhatsAppButton from '@/components/WhatsAppButton.astro';
+import Icon from '@/components/Icon.astro';
+import { faqSchema, absoluteUrl } from '@/lib/schema';
+import { site } from '@/config/site';
+
+export async function getStaticPaths() {
+  const communities = await getCollection('communities');
+  return communities.map((community) => ({ params: { slug: community.id }, props: { community } }));
+}
+
+interface Props { community: CollectionEntry<'communities'> }
+const { community } = Astro.props;
+const { name, city, region, seoTitle, seoDescription, summary, homeTypes, highlights, schools, faq } = community.data;
+const { Content } = await render(community);
+
+const all = await getCollection('communities');
+const related = all
+  .filter((c) => c.id !== community.id && c.data.region === region)
+  .sort((a, b) => a.data.order - b.data.order)
+  .slice(0, 3);
+const relatedPosts = (await getCollection('blog')).filter((p) => p.data.relatedCommunities.includes(community.id));
+
+const waMessage = `Hi! I'm interested in homes in ${name}. Can you send me some options?`;
+const placeSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Place',
+  name: `${name}, ${city}, Alberta`,
+  address: { '@type': 'PostalAddress', addressLocality: city, addressRegion: 'AB', addressCountry: 'CA' },
+  url: absoluteUrl(`/communities/${community.id}`, Astro.site),
+};
+---
+
+<BaseLayout
+  title={seoTitle}
+  description={seoDescription}
+  breadcrumbs={[
+    { name: 'Communities', href: '/communities' },
+    { name, href: `/communities/${community.id}` },
+  ]}
+  schema={[placeSchema, ...(faq.length ? [faqSchema(faq)] : [])]}
+  whatsappMessage={waMessage}
+>
+  <header class="container-x pb-10 pt-8 sm:pt-12">
+    <p class="eyebrow">{region}</p>
+    <h1 class="mt-3 max-w-4xl text-4xl font-semibold leading-[1.1] sm:text-5xl">{name} homes for sale</h1>
+    <p class="mt-5 max-w-2xl text-lg leading-relaxed text-ink-soft">{summary}</p>
+    <div class="mt-7 flex flex-wrap gap-3">
+      <a href="#listings" class="btn-primary"><Icon name="search" class="h-4 w-4" /> See {name} listings</a>
+      <WhatsAppButton variant="inline" message={waMessage} label="Get listings on WhatsApp" />
+    </div>
+  </header>
+
+  <div class="container-x grid gap-12 lg:grid-cols-12">
+    <article class="lg:col-span-8">
+      <div class="prose prose-lg max-w-none prose-headings:font-display prose-headings:font-semibold prose-headings:text-ink prose-a:text-accent prose-strong:text-ink">
+        <Content />
+      </div>
+    </article>
+
+    <aside class="space-y-6 lg:col-span-4">
+      <div class="card p-6 lg:sticky lg:top-24">
+        <h2 class="text-lg font-semibold">{name} at a glance</h2>
+        {
+          homeTypes.length > 0 && (
+            <div class="mt-5">
+              <h3 class="font-sans text-xs font-semibold uppercase tracking-wider text-muted">Home types</h3>
+              <ul class="mt-2 flex flex-wrap gap-2">
+                {homeTypes.map((t) => <li class="rounded-full bg-sand px-3 py-1 text-xs font-medium">{t}</li>)}
+              </ul>
+            </div>
+          )
+        }
+        {
+          highlights.length > 0 && (
+            <div class="mt-5">
+              <h3 class="font-sans text-xs font-semibold uppercase tracking-wider text-muted">Highlights</h3>
+              <ul class="mt-3 space-y-2.5 text-sm">
+                {highlights.map((h) => (
+                  <li class="flex gap-2.5"><Icon name="check" class="mt-0.5 h-4 w-4 shrink-0 text-accent" />{h}</li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+        {
+          schools.length > 0 && (
+            <div class="mt-5">
+              <h3 class="font-sans text-xs font-semibold uppercase tracking-wider text-muted">Schools nearby</h3>
+              <ul class="mt-3 space-y-2 text-sm">
+                {schools.map((s) => <li class="flex gap-2.5"><Icon name="school" class="mt-0.5 h-4 w-4 shrink-0 text-accent" />{s}</li>)}
+              </ul>
+            </div>
+          )
+        }
+        <div class="mt-6 border-t border-line pt-5">
+          <p class="text-sm text-ink-soft">Want a private tour or off-market options in {name}?</p>
+          <a href={site.phoneHref} class="btn-dark mt-3 w-full"><Icon name="phone" class="h-4 w-4" />{site.phone}</a>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <section id="listings" class="container-x mt-16 scroll-mt-24">
+    <h2 class="text-2xl font-semibold sm:text-3xl">Current {name} listings</h2>
+    <p class="mb-6 mt-2 text-ink-soft">Use the search filters to select <strong>{name}</strong> under community/city and refine by price, beds and property type.</p>
+    <IdxFrame title={`${name} MLS® listings search`} height="900px" />
+  </section>
+
+  <div class="container-x mt-16 grid gap-12 lg:grid-cols-12">
+    <div class="lg:col-span-7">
+      <FAQ items={faq} title={`${name} real estate FAQ`} />
+    </div>
+    <div class="lg:col-span-5">
+      <LeadForm
+        source={`Community page: ${name}`}
+        variant="buyer"
+        heading={`Get new ${name} listings first`}
+        subheading="Tell me what you're looking for and I'll send matching homes, including ones that haven't hit the market yet."
+        submitLabel="Send me listings"
+      />
+    </div>
+  </div>
+
+  {
+    relatedPosts.length > 0 && (
+      <section class="container-x mt-16">
+        <h2 class="text-2xl font-semibold">Helpful reading</h2>
+        <ul class="mt-4 space-y-2">
+          {relatedPosts.map((p) => (
+            <li><a href={`/blog/${p.id}`} class="font-medium text-accent hover:underline">{p.data.title}</a></li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  {
+    related.length > 0 && (
+      <section class="container-x mt-16">
+        <h2 class="text-2xl font-semibold">Nearby communities to consider</h2>
+        <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {related.map((c) => <CommunityCard community={c} />)}
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>

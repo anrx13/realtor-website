@@ -1,0 +1,78 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import CommunityCard from '@/components/CommunityCard.astro';
+import CTASection from '@/components/CTASection.astro';
+import { site } from '@/config/site';
+import { absoluteUrl } from '@/lib/schema';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog');
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+interface Props { post: CollectionEntry<'blog'> }
+const { post } = Astro.props;
+const { title, description, pubDate, updatedDate, tags, relatedCommunities } = post.data;
+const { Content } = await render(post);
+
+const communities = (await getCollection('communities')).filter((c) => relatedCommunities.includes(c.id));
+const fmt = (d: Date) => d.toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: title,
+  description,
+  datePublished: pubDate.toISOString(),
+  dateModified: (updatedDate ?? pubDate).toISOString(),
+  mainEntityOfPage: absoluteUrl(`/blog/${post.id}`, Astro.site),
+  image: absoluteUrl(site.ogImage, Astro.site),
+  author: { '@id': `${absoluteUrl('/', Astro.site)}#agent`, '@type': 'RealEstateAgent', name: site.agentName },
+  publisher: { '@id': `${absoluteUrl('/', Astro.site)}#agent` },
+  keywords: tags.join(', '),
+};
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  type="article"
+  publishedTime={pubDate}
+  breadcrumbs={[
+    { name: 'Blog', href: '/blog' },
+    { name: title, href: `/blog/${post.id}` },
+  ]}
+  schema={[articleSchema]}
+>
+  <article class="container-x max-w-3xl pt-8 sm:pt-12">
+    <header>
+      <ul class="flex flex-wrap gap-2">
+        {tags.map((t) => <li class="eyebrow">{t}</li>)}
+      </ul>
+      <h1 class="mt-4 text-4xl font-semibold leading-[1.1] sm:text-5xl">{title}</h1>
+      <p class="mt-5 text-lg text-ink-soft">{description}</p>
+      <p class="mt-6 text-sm text-muted">
+        By <a href="/about" class="font-medium text-ink hover:text-accent">{site.agentName}</a> ·
+        <time datetime={pubDate.toISOString()}>{fmt(pubDate)}</time>
+        {updatedDate && <> · Updated <time datetime={updatedDate.toISOString()}>{fmt(updatedDate)}</time></>}
+      </p>
+    </header>
+    <div class="prose prose-lg mt-10 max-w-none prose-headings:font-display prose-headings:font-semibold prose-headings:text-ink prose-a:text-accent prose-strong:text-ink">
+      <Content />
+    </div>
+  </article>
+
+  {
+    communities.length > 0 && (
+      <section class="container-x mt-20">
+        <h2 class="text-2xl font-semibold">Communities mentioned</h2>
+        <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {communities.map((c) => <CommunityCard community={c} />)}
+        </div>
+      </section>
+    )
+  }
+
+  <CTASection />
+</BaseLayout>

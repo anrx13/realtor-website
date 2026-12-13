@@ -1,0 +1,169 @@
+---
+interface Props {
+  /** Shown in the email subject so you know where the lead came from. */
+  source: string;
+  variant?: 'contact' | 'valuation' | 'buyer';
+  heading?: string;
+  subheading?: string;
+  submitLabel?: string;
+  defaultMessage?: string;
+}
+
+const {
+  source,
+  variant = 'contact',
+  heading,
+  subheading,
+  submitLabel = variant === 'valuation' ? 'Get my free valuation' : 'Send message',
+  defaultMessage = '',
+} = Astro.props;
+
+import { site } from '@/config/site';
+
+const uid = `lf-${Math.random().toString(36).slice(2, 8)}`;
+---
+
+<form class="card space-y-4 p-6 sm:p-8" data-lead-form>
+  {heading && <h2 class="text-2xl font-semibold">{heading}</h2>}
+  {subheading && <p class="text-sm text-muted">{subheading}</p>}
+
+  <input type="hidden" name="source" value={source} />
+  <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
+
+  <div class="grid gap-4 sm:grid-cols-2">
+    <div>
+      <label for={`${uid}-name`} class="mb-1.5 block text-sm font-medium">Full name</label>
+      <input id={`${uid}-name`} name="name" required autocomplete="name" class="input" />
+    </div>
+    <div>
+      <label for={`${uid}-phone`} class="mb-1.5 block text-sm font-medium">Phone</label>
+      <input id={`${uid}-phone`} name="phone" type="tel" autocomplete="tel" class="input" />
+    </div>
+  </div>
+  <div>
+    <label for={`${uid}-email`} class="mb-1.5 block text-sm font-medium">Email</label>
+    <input id={`${uid}-email`} name="email" type="email" required autocomplete="email" class="input" />
+  </div>
+
+  {
+    variant === 'valuation' && (
+      <>
+        <div>
+          <label for={`${uid}-address`} class="mb-1.5 block text-sm font-medium">Property address</label>
+          <input id={`${uid}-address`} name="address" required autocomplete="street-address" class="input" placeholder="123 Example St SW, Calgary" />
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for={`${uid}-type`} class="mb-1.5 block text-sm font-medium">Property type</label>
+            <select id={`${uid}-type`} name="property_type" class="input">
+              <option>Detached</option>
+              <option>Semi-detached / Duplex</option>
+              <option>Townhouse</option>
+              <option>Condo / Apartment</option>
+              <option>Acreage</option>
+            </select>
+          </div>
+          <div>
+            <label for={`${uid}-timeline`} class="mb-1.5 block text-sm font-medium">Planning to sell</label>
+            <select id={`${uid}-timeline`} name="timeline" class="input">
+              <option>Just curious</option>
+              <option>Within 3 months</option>
+              <option>3–6 months</option>
+              <option>6–12 months</option>
+            </select>
+          </div>
+        </div>
+      </>
+    )
+  }
+
+  {
+    variant === 'buyer' && (
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label for={`${uid}-budget`} class="mb-1.5 block text-sm font-medium">Budget</label>
+          <select id={`${uid}-budget`} name="budget" class="input">
+            <option>Under $400K</option>
+            <option>$400K – $600K</option>
+            <option>$600K – $850K</option>
+            <option>$850K – $1.2M</option>
+            <option>$1.2M+</option>
+          </select>
+        </div>
+        <div>
+          <label for={`${uid}-preapproved`} class="mb-1.5 block text-sm font-medium">Mortgage pre-approved?</label>
+          <select id={`${uid}-preapproved`} name="preapproved" class="input">
+            <option>Not yet</option>
+            <option>Yes</option>
+            <option>Paying cash</option>
+          </select>
+        </div>
+      </div>
+    )
+  }
+
+  <div>
+    <label for={`${uid}-message`} class="mb-1.5 block text-sm font-medium">Message <span class="font-normal text-muted">(optional)</span></label>
+    <textarea id={`${uid}-message`} name="message" rows="4" class="input resize-y">{defaultMessage}</textarea>
+  </div>
+
+  <button type="submit" class="btn-primary w-full !py-3.5">{submitLabel}</button>
+  <p class="text-center text-xs text-muted">No spam. Your details are only used to reply to you.</p>
+  <noscript>
+    <p class="rounded-xl bg-sand px-4 py-3 text-sm">
+      This form needs JavaScript. Please call <a href={site.phoneHref} class="font-semibold">{site.phone}</a> or email
+      <a href={`mailto:${site.email}`} class="font-semibold">{site.email}</a>.
+    </p>
+  </noscript>
+  <p data-form-status role="status" aria-live="polite" class="hidden rounded-xl px-4 py-3 text-sm"></p>
+</form>
+
+<script>
+  import { PUBLIC_SLACK_WEBHOOK_URL } from 'astro:env/client';
+  import { EMAIL_RE, formToRecord, slackPayload } from '@/lib/slack';
+
+  document.querySelectorAll<HTMLFormElement>('[data-lead-form]').forEach((form) => {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const status = form.querySelector<HTMLElement>('[data-form-status]')!;
+      const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+      const show = (msg: string, ok: boolean) => {
+        status.textContent = msg;
+        status.className = `rounded-xl px-4 py-3 text-sm ${ok ? 'bg-emerald-50 text-emerald-800' : 'bg-red-50 text-red-800'}`;
+      };
+      const success = () => {
+        form.reset();
+        show('Thanks! Your message is on its way. I’ll be in touch shortly.', true);
+      };
+
+      const data = formToRecord(form);
+      if (data._gotcha) return success(); // honeypot: silently drop bots
+      if (!data.name || !EMAIL_RE.test(data.email ?? '')) {
+        return show('Please provide your name and a valid email.', false);
+      }
+      if (!PUBLIC_SLACK_WEBHOOK_URL) {
+        console.warn('[lead] PUBLIC_SLACK_WEBHOOK_URL is not set', data);
+        return show('The form isn’t connected yet. Please call, email or message on WhatsApp.', false);
+      }
+
+      const original = button.textContent;
+      button.disabled = true;
+      button.textContent = 'Sending…';
+      try {
+        // Slack webhooks don't support CORS. A form-encoded "payload" field is a CORS-simple
+        // request, so it's sent without a preflight. The response is opaque in no-cors mode.
+        await fetch(PUBLIC_SLACK_WEBHOOK_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          body: new URLSearchParams({ payload: JSON.stringify(slackPayload(data, location.origin + location.pathname)) }),
+        });
+        success();
+      } catch {
+        show('Something went wrong. Please try again, or reach out by phone or WhatsApp.', false);
+      } finally {
+        button.disabled = false;
+        button.textContent = original;
+      }
+    });
+  });
+</script>

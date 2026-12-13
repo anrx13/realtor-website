@@ -1,0 +1,60 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import LeadForm from '@/components/LeadForm.astro';
+import FAQ from '@/components/FAQ.astro';
+import Icon from '@/components/Icon.astro';
+import { faqSchema } from '@/lib/schema';
+
+const pillars = [
+  { icon: 'chart', title: 'Strategic pricing', text: 'A detailed comparative market analysis using recent sales, active competition and current buyer demand.' },
+  { icon: 'camera', title: 'Premium marketing', text: 'Professional photography, floor plans, video, MLS® and REALTOR.ca exposure, social media and targeted ads.' },
+  { icon: 'home', title: 'Staging & prep advice', text: 'Practical, budget-friendly recommendations to help your home show at its best.' },
+  { icon: 'shield', title: 'Skilled negotiation', text: 'Protecting your price, terms and timeline from first offer to firm deal.' },
+] as const;
+
+const faq = [
+  { q: 'How do you determine my home’s list price?', a: 'I analyze recent comparable sales, current competing listings, your home’s features and condition, and market momentum in your community, then recommend a pricing strategy.' },
+  { q: 'How long does it take to sell a home in Calgary?', a: 'It depends on price point, property type, location and market conditions. Well-priced, well-presented homes typically sell faster. I’ll share current days-on-market data for your area.' },
+  { q: 'Should I renovate before selling?', a: 'Usually small updates such as paint, repairs and cleaning give the best return. Large renovations rarely pay for themselves right before a sale. I’ll recommend what’s worth doing.' },
+];
+---
+
+<BaseLayout
+  title="Sell Your Home in Calgary | Listing Agent & Free Valuation"
+  description="Selling your Calgary-area home? Get a free home valuation, strategic pricing, premium marketing and strong negotiation from a local REALTOR®."
+  breadcrumbs={[{ name: 'Sell', href: '/sell' }]}
+  schema={[faqSchema(faq)]}
+>
+  <PageHeader
+    eyebrow="For sellers"
+    title="Sell your home for the best possible price"
+    lead="A clear plan, sharp pricing and marketing that makes buyers stop scrolling, so you can move on with confidence."
+  >
+    <a href="#valuation" class="btn-primary mt-8">Get my free home valuation</a>
+  </PageHeader>
+
+  <section class="container-x grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+    {
+      pillars.map((p) => (
+        <div class="card p-6">
+          <span class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-accent-soft text-accent"><Icon name={p.icon} class="h-5 w-5" /></span>
+          <h2 class="mt-4 text-lg font-semibold">{p.title}</h2>
+          <p class="mt-2 text-sm leading-relaxed text-ink-soft">{p.text}</p>
+        </div>
+      ))
+    }
+  </section>
+
+  <div id="valuation" class="container-x mt-20 grid scroll-mt-24 gap-12 lg:grid-cols-12">
+    <div class="lg:col-span-7">
+      <FAQ items={faq} title="Seller FAQ" />
+      <p class="mt-6 text-sm text-ink-soft">
+        Read more: <a href="/blog/selling-your-calgary-home" class="font-medium text-accent hover:underline">How to sell your Calgary home for top dollar</a>.
+      </p>
+    </div>
+    <div class="lg:col-span-5">
+      <LeadForm source="Sell page" variant="valuation" heading="Free home valuation" subheading="Get a personalized estimate based on recent sales near you, not an automated guess." />
+    </div>
+  </div>
+</BaseLayout>

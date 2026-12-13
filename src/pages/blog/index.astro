@@ -1,0 +1,32 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/PageHeader.astro';
+
+const posts = (await getCollection('blog')).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+---
+
+<BaseLayout
+  title="Calgary Real Estate Blog | Market Insights & Guides"
+  description="Guides and market insights for buying and selling homes in Calgary, Airdrie, Cochrane and surrounding areas."
+  breadcrumbs={[{ name: 'Blog', href: '/blog' }]}
+>
+  <PageHeader eyebrow="Blog" title="Calgary real estate insights" lead="Practical guides for buyers and sellers, plus neighbourhood comparisons and market updates." />
+
+  <section class="container-x grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+    {
+      posts.map((p) => (
+        <a href={`/blog/${p.id}`} class="card group flex flex-col p-7 transition-transform hover:-translate-y-1">
+          <div class="flex flex-wrap gap-2">
+            {p.data.tags.slice(0, 2).map((t) => <span class="rounded-full bg-accent-soft px-3 py-1 text-xs font-medium text-accent-dark">{t}</span>)}
+          </div>
+          <h2 class="mt-4 text-xl font-semibold group-hover:text-accent">{p.data.title}</h2>
+          <p class="mt-2 flex-1 text-sm text-ink-soft">{p.data.description}</p>
+          <time datetime={p.data.pubDate.toISOString()} class="mt-5 text-xs text-muted">
+            {p.data.pubDate.toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })}
+          </time>
+        </a>
+      ))
+    }
+  </section>
+</BaseLayout>

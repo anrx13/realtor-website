@@ -1,0 +1,35 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import CommunityCard from '@/components/CommunityCard.astro';
+import CTASection from '@/components/CTASection.astro';
+
+const communities = (await getCollection('communities')).sort((a, b) => a.data.order - b.data.order);
+const regions = [...new Set(communities.map((c) => c.data.region))];
+---
+
+<BaseLayout
+  title="Calgary Communities Guide | Neighbourhoods & Homes for Sale"
+  description="Explore Calgary neighbourhoods and nearby towns, including the Beltline, Kensington, Mahogany, Airdrie, Cochrane and more. Community guides with live MLS® listings."
+  breadcrumbs={[{ name: 'Communities', href: '/communities' }]}
+>
+  <PageHeader
+    eyebrow="Neighbourhood guides"
+    title="Calgary & area communities"
+    lead="Every neighbourhood has its own personality. Explore lifestyle, housing and amenities, then browse live listings for the areas that fit you."
+  />
+
+  {
+    regions.map((region) => (
+      <section class="container-x mt-10">
+        <h2 class="border-b border-line pb-3 text-2xl font-semibold">{region}</h2>
+        <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {communities.filter((c) => c.data.region === region).map((c) => <CommunityCard community={c} />)}
+        </div>
+      </section>
+    ))
+  }
+
+  <CTASection title="Not sure which community fits?" text="Tell me about your commute, budget and lifestyle, and I'll suggest neighbourhoods worth a look." />
+</BaseLayout>

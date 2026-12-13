@@ -1,0 +1,52 @@
+---
+import '@fontsource-variable/inter';
+import '@fontsource-variable/fraunces';
+import '@/styles/global.css';
+import SEO from '@/components/SEO.astro';
+import JsonLd from '@/components/JsonLd.astro';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import WhatsAppButton from '@/components/WhatsAppButton.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import { agentSchema, breadcrumbSchema } from '@/lib/schema';
+
+interface Props {
+  title: string;
+  description: string;
+  image?: string;
+  type?: 'website' | 'article';
+  noindex?: boolean;
+  publishedTime?: Date;
+  breadcrumbs?: { name: string; href: string }[];
+  schema?: Record<string, unknown>[];
+  whatsappMessage?: string;
+}
+
+const { breadcrumbs, schema = [], whatsappMessage, ...seo } = Astro.props;
+const crumbs = breadcrumbs ? [{ name: 'Home', href: '/' }, ...breadcrumbs] : undefined;
+const jsonLd = [agentSchema(Astro.site), ...(crumbs ? [breadcrumbSchema(crumbs, Astro.site)] : []), ...schema];
+---
+
+<!doctype html>
+<html lang="en-CA">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0f2238" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="preconnect" href="https://matrix.pillarnine.com" />
+    <SEO {...seo} />
+    <JsonLd data={jsonLd} />
+  </head>
+  <body class="flex min-h-screen flex-col">
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2">Skip to content</a>
+    <Header />
+    <main id="main" class="flex-1">
+      {crumbs && <Breadcrumbs items={crumbs} />}
+      <slot />
+    </main>
+    <Footer />
+    <WhatsAppButton message={whatsappMessage} />
+  </body>
+</html>

@@ -1,0 +1,45 @@
+---
+import { site } from '@/config/site';
+import Icon from './Icon.astro';
+---
+
+<section class="relative isolate overflow-hidden bg-ink text-white">
+  <!-- Decorative mountains + skyline (swap for a hero photo if you like) -->
+  <svg class="absolute inset-x-0 bottom-0 -z-10 w-full" viewBox="0 0 1440 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#0f2238" stop-opacity="0" />
+        <stop offset="1" stop-color="#c47a35" stop-opacity="0.18" />
+      </linearGradient>
+    </defs>
+    <rect width="1440" height="420" fill="url(#sky)" />
+    <path fill="#1a3350" d="M0 300 140 190l70 50 130-140 110 110 70-40 150 150 120-110 90 60 160-170 140 140 90-50 160 150v130H0Z" />
+    <path fill="#c9d3de" fill-opacity="0.18" d="m340 100 30 30-22-6-18 16-10-14Zm560 0 36 36-20-8-22 18-12-20Zm-440 120-10-8 8-12 14 10Z" />
+    <path fill="#132a44" d="M0 420V330h60v-40h40v50h50v-90h30v-30h20v30h30v120h40v-60h50v-70h20v-20h20v20h20v130h40v-40h60v-110h14l6-40 6 40h14v150h40v-80h50v-50h30v130h50v-40h60v-30h40v70h40v-120h20v-20h30v20h20v140h50v-60h40v-30h20v90h60v-50h50v80h40v-30h50v60h40v-40h40V420Z" />
+  </svg>
+  <div class="pointer-events-none absolute -right-40 -top-40 -z-10 h-[520px] w-[520px] rounded-full bg-accent/20 blur-3xl" aria-hidden="true"></div>
+
+  <div class="container-x pb-48 pt-20 sm:pb-56 sm:pt-28 lg:pb-64">
+    <p class="eyebrow !text-accent-soft/90">{site.tagline}</p>
+    <h1 class="mt-4 max-w-3xl text-4xl font-semibold leading-[1.05] !text-white sm:text-6xl lg:text-7xl">
+      Find your place in <span class="italic text-accent">Calgary</span>.
+    </h1>
+    <p class="mt-6 max-w-xl text-lg leading-relaxed text-white/75">
+      Search every MLS® listing across Calgary, Airdrie, Cochrane, Chestermere, Okotoks and Canmore, with a local REALTOR® on your side from first showing to keys in hand.
+    </p>
+
+    <form action="/search" method="get" class="mt-10 flex max-w-2xl flex-col gap-2 rounded-2xl bg-white p-2 shadow-2xl shadow-black/30 sm:flex-row sm:rounded-full" role="search">
+      <label for="hero-q" class="sr-only">Search by community or city</label>
+      <div class="flex flex-1 items-center gap-3 px-4">
+        <Icon name="search" class="h-5 w-5 shrink-0 text-muted" />
+        <input id="hero-q" name="area" list="hero-areas" placeholder="Community or city, e.g. Kensington" class="w-full bg-transparent py-3 text-ink placeholder:text-muted focus:outline-none" />
+      </div>
+      <button class="btn-primary !rounded-full">Search homes</button>
+    </form>
+    <div class="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/60">
+      <span class="flex items-center gap-1.5"><Icon name="check" class="h-4 w-4 text-accent" /> Live Pillar 9 MLS® data</span>
+      <span class="flex items-center gap-1.5"><Icon name="check" class="h-4 w-4 text-accent" /> Free home valuations</span>
+      <span class="flex items-center gap-1.5"><Icon name="check" class="h-4 w-4 text-accent" /> Reply within the hour</span>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,35 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Icon from './Icon.astro';
+
+interface Props { community: CollectionEntry<'communities'> }
+const { community } = Astro.props;
+const { name, city, summary, priceRange } = community.data;
+
+// Deterministic tasteful gradient per community (placeholder for a real photo).
+const palettes = [
+  ['#0f2238', '#2d4a6b'], ['#5b3a24', '#c47a35'], ['#1f3b36', '#4f7f6f'],
+  ['#2a2f45', '#6a6f9b'], ['#3d2b2b', '#a1645a'], ['#22313f', '#5b7a8c'],
+];
+const hash = [...community.id].reduce((a, c) => a + c.charCodeAt(0), 0);
+const [from, to] = palettes[hash % palettes.length];
+---
+
+<a href={`/communities/${community.id}`} class="card group flex flex-col overflow-hidden transition-transform duration-300 hover:-translate-y-1">
+  <div class="relative aspect-[16/10] overflow-hidden" style={`background:linear-gradient(135deg, ${from}, ${to})`}>
+    <svg viewBox="0 0 400 250" class="absolute inset-x-0 bottom-0 w-full text-white/10" aria-hidden="true" preserveAspectRatio="none">
+      <path fill="currentColor" d="M0 250V170l40-20 30 15 40-45 35 25 45-60 40 40 30-20 50 50 40-30 50 35v90Z" />
+    </svg>
+    <span class="absolute left-5 top-5 rounded-full bg-white/15 px-3 py-1 text-xs font-medium text-white backdrop-blur">{city}</span>
+    <span class="absolute bottom-5 left-5 font-display text-3xl font-semibold text-white">{name}</span>
+  </div>
+  <div class="flex flex-1 flex-col p-5">
+    <p class="line-clamp-2 text-sm text-ink-soft">{summary}</p>
+    <div class="mt-auto flex items-center justify-between pt-4 text-sm">
+      {priceRange && <span class="font-medium text-ink">{priceRange}</span>}
+      <span class="ml-auto flex items-center gap-1 font-semibold text-accent">
+        View homes <Icon name="arrow" class="h-4 w-4 transition-transform group-hover:translate-x-1" />
+      </span>
+    </div>
+  </div>
+</a>

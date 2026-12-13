@@ -1,0 +1,67 @@
+---
+import { site } from '@/config/site';
+import Icon from './Icon.astro';
+
+interface Props {
+  /** Accessible title for the iframe (also helps context for crawlers). */
+  title?: string;
+  /** CSS height, e.g. "80vh" or "1100px". */
+  height?: string;
+  /** Load immediately (use on /search where the iframe is the main content). */
+  eager?: boolean;
+}
+
+const { title = 'Calgary MLS® listings search', height = '85vh', eager = false } = Astro.props;
+---
+
+<div class="card overflow-hidden">
+  <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-sand/60 px-5 py-3">
+    <p class="flex items-center gap-2 text-sm font-medium text-ink-soft">
+      <Icon name="search" class="h-4 w-4 text-accent" />
+      Live MLS® listings · updated throughout the day
+    </p>
+    <a href={site.idxUrl} target="_blank" rel="noopener nofollow" class="flex items-center gap-1.5 text-sm font-semibold text-accent hover:text-accent-dark">
+      Open full-screen search <Icon name="external" class="h-4 w-4" />
+    </a>
+  </div>
+  <iframe
+    data-idx-src={site.idxUrl}
+    data-idx-eager={eager ? 'true' : undefined}
+    title={title}
+    style={`height:${height};min-height:640px`}
+    class="block w-full border-0 bg-white"
+    referrerpolicy="no-referrer-when-downgrade"
+    allow="geolocation; fullscreen"
+  ></iframe>
+  <noscript>
+    <p class="p-5 text-sm">
+      <a href={site.idxUrl} class="text-accent underline">Search all MLS® listings</a>
+    </p>
+  </noscript>
+</div>
+
+<script>
+  // The Pillar 9 IDX page grabs focus when it loads, which makes browsers jump the parent page
+  // down to the iframe. We (1) only load it when it's near the viewport and (2) undo any
+  // scroll jump the iframe causes unless the visitor scrolled themselves.
+  let userScrolling = false;
+  const markUser = () => { userScrolling = true; setTimeout(() => (userScrolling = false), 800); };
+  ['wheel', 'touchmove', 'keydown', 'mousedown'].forEach((e) => addEventListener(e, markUser, { passive: true }));
+
+  function load(frame: HTMLIFrameElement) {
+    if (frame.src) return;
+    const y = window.scrollY;
+    const guard = () => { if (!userScrolling && Math.abs(window.scrollY - y) > 40) window.scrollTo({ top: y }); };
+    addEventListener('scroll', guard, { passive: true });
+    setTimeout(() => removeEventListener('scroll', guard), 4000);
+    frame.addEventListener('load', () => { guard(); setTimeout(guard, 300); setTimeout(guard, 1000); }, { once: true });
+    frame.src = frame.dataset.idxSrc!;
+  }
+
+  const frames = document.querySelectorAll<HTMLIFrameElement>('iframe[data-idx-src]');
+  const io = new IntersectionObserver(
+    (entries) => entries.forEach((en) => { if (en.isIntersecting) { io.unobserve(en.target); load(en.target as HTMLIFrameElement); } }),
+    { rootMargin: '200px 0px' },
+  );
+  frames.forEach((f) => (f.dataset.idxEager ? load(f) : io.observe(f)));
+</script>

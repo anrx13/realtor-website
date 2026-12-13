@@ -1,0 +1,27 @@
+---
+import WhatsAppButton from './WhatsAppButton.astro';
+interface Props {
+  title?: string;
+  text?: string;
+  whatsappMessage?: string;
+}
+const {
+  title = 'Thinking about buying or selling?',
+  text = 'Get straight answers on pricing, timing and neighbourhoods, with no pressure and no obligation.',
+  whatsappMessage,
+} = Astro.props;
+---
+
+<section class="container-x mt-24">
+  <div class="relative overflow-hidden rounded-3xl bg-ink px-6 py-14 text-center sm:px-12 sm:py-16">
+    <div class="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-accent/25 blur-3xl" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-white/5 blur-3xl" aria-hidden="true"></div>
+    <h2 class="relative text-3xl font-semibold text-white sm:text-4xl">{title}</h2>
+    <p class="relative mx-auto mt-4 max-w-xl text-white/70">{text}</p>
+    <div class="relative mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+      <a href="/home-valuation" class="btn-primary">What's my home worth?</a>
+      <WhatsAppButton variant="inline" message={whatsappMessage} />
+      <a href="/contact" class="btn-ghost-light">Book a call</a>
+    </div>
+  </div>
+</section>

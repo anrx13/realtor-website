@@ -1,0 +1,60 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import IdxFrame from '@/components/IdxFrame.astro';
+import WhatsAppButton from '@/components/WhatsAppButton.astro';
+
+const communities = await getCollection('communities');
+const areaMap = Object.fromEntries(communities.map((c) => [c.data.name.toLowerCase(), c.id]));
+---
+
+<BaseLayout
+  title="Search Calgary Homes for Sale | Live MLS® Listings"
+  description="Search all Calgary, Airdrie, Cochrane, Chestermere, Okotoks and Canmore homes for sale. Live Pillar 9 MLS® listings updated throughout the day."
+  breadcrumbs={[{ name: 'Search Homes', href: '/search' }]}
+>
+  <section class="container-x pb-6 pt-6">
+    <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+      <div>
+        <h1 class="text-3xl font-semibold sm:text-4xl">Calgary &amp; area homes for sale</h1>
+        <p class="mt-2 max-w-2xl text-ink-soft">
+          Every active MLS® listing in Calgary and surrounding towns. Use the filters to narrow by price, beds, property type and area.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-3">
+        <WhatsAppButton variant="inline" label="Ask about a listing" message="Hi! I saw a listing on your website and I have a question about it." />
+        <a href="/contact" class="btn-outline">Book a showing</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="container-x">
+    <IdxFrame eager height="calc(100vh - 140px)" title="Search all Calgary-area MLS® listings" />
+  </section>
+
+  <section class="container-x mt-12">
+    <h2 class="text-xl font-semibold">Popular searches</h2>
+    <ul class="mt-4 flex flex-wrap gap-2">
+      {
+        communities
+          .sort((a, b) => a.data.order - b.data.order)
+          .map((c) => (
+            <li>
+              <a href={`/communities/${c.id}`} class="inline-block rounded-full border border-line bg-white px-4 py-2 text-sm hover:border-accent hover:text-accent">
+                {c.data.name} homes for sale
+              </a>
+            </li>
+          ))
+      }
+    </ul>
+  </section>
+
+  <!-- If the user searched a known community from the homepage, send them to that guide (which embeds the search). -->
+  <script is:inline define:vars={{ areaMap }}>
+    const area = new URLSearchParams(location.search).get('area');
+    if (area) {
+      const slug = areaMap[area.trim().toLowerCase()];
+      if (slug) location.replace('/communities/' + slug);
+    }
+  </script>
+</BaseLayout>

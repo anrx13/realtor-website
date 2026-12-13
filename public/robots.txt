@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://www.example-calgary-realtor.com/sitemap-index.xml

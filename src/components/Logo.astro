@@ -1,0 +1,16 @@
+---
+import { site } from '@/config/site';
+interface Props { light?: boolean }
+const { light = false } = Astro.props;
+---
+
+<a href="/" class="group flex items-center gap-2.5" aria-label={`${site.agentName}, home`}>
+  <svg viewBox="0 0 64 64" class="h-9 w-9 shrink-0" aria-hidden="true">
+    <rect width="64" height="64" rx="14" fill={light ? '#ffffff' : '#0f2238'} />
+    <path d="M14 34 32 18l18 16v14a2 2 0 0 1-2 2H38V38H26v12H16a2 2 0 0 1-2-2Z" fill="#c47a35" />
+  </svg>
+  <span class="leading-tight">
+    <span class:list={['block font-display text-lg font-semibold', light ? 'text-white' : 'text-ink']}>{site.agentName}</span>
+    <span class:list={['block text-[11px] uppercase tracking-[0.16em]', light ? 'text-white/60' : 'text-muted']}>{site.tagline}</span>
+  </span>
+</a>
