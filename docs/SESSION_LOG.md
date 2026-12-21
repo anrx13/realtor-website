@@ -39,6 +39,7 @@ Read it with `CLAUDE.md` (how the project works) and `crea_DDF.md` (CREA rules a
   - added this log
 - **Listing cards:** the owner asked whether every card needs "Powered by REALTOR.ca". It does: Rule 6(a)(i) requires it on all displayed listing content, with a link to that listing. It stays on every card but is now a quieter line: `MLS® # · Powered by REALTOR.ca` at 11 px, under "Listed by".
 - **Brokerage name in the header:** the owner confirmed the exact name, **Luxira Residential Brokerage**. The header line under the agent's name now reads "REALTOR® · Luxira Residential Brokerage" on every page (6(c)(ii) "prominently", plus RECA advertising rules). It used to show the tagline. On phones only the brokerage name shows.
+- **Headshot:** the owner's photo is now `src/assets/agent-headshot.png`. It's used on the home and About pages through `astro:assets` (WebP, responsive sizes, `object-top` so the head is never cropped). `headshot` in `content.ts` imports it.
 - Commit `5d62461` "Keep REALTOR.ca link compliant and add project docs" is on `main`. The owner pushed it.
 
 ### Key decisions and why
@@ -54,7 +55,7 @@ Read it with `CLAUDE.md` (how the project works) and `crea_DDF.md` (CREA rules a
 ### Open items (waiting on the owner)
 1. CREA's official **"Powered by REALTOR.ca" logo** image (6(a)(i)), to replace the text link.
 2. **REALTOR.ca Analytics Web Service API** docs from the DDF® Dashboard (5(c)).
-3. Replace the `⚠️ PLACEHOLDER` items in `content.ts`, and the `socials` in `site.ts`.
+3. Replace the `⚠️ PLACEHOLDER` items in `content.ts` (headshot done), and the `socials` in `site.ts`.
 4. ~~Confirm the exact registered brokerage name~~ ✅ Confirmed: **Luxira Residential Brokerage**.
 5. **Rotate the DDF® credentials**, since they were shared in chat. Then update `.env` and the server's `shared/.env`.
 6. Deploy:

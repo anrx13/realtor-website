@@ -1,4 +1,5 @@
 ---
+import { Image } from 'astro:assets';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import CTASection from '@/components/CTASection.astro';
 import Icon from '@/components/Icon.astro';
@@ -30,7 +31,7 @@ const personSchema = {
       <div class="aspect-[4/5] overflow-hidden rounded-3xl bg-gradient-to-br from-sand to-accent-soft">
         {
           headshot ? (
-            <img src={headshot} alt={`${site.agentName}, Calgary REALTOR®`} class="h-full w-full object-cover" width="800" height="1000" />
+            <Image src={headshot} alt={`${site.agentName}, Calgary REALTOR®`} widths={[480, 800, 1056]} sizes="(min-width: 1024px) 40vw, 100vw" class="h-full w-full object-cover object-top" loading="eager" fetchpriority="high" />
           ) : (
             <div class="flex h-full items-center justify-center text-center text-sm text-muted">
               <span><Icon name="camera" class="mx-auto mb-2 h-8 w-8" />Your headshot here</span>

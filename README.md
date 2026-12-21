@@ -21,7 +21,7 @@ node --env-file=.env dist/server/entry.mjs   # run the built server with your .e
 2. **Domain**: set `SITE_URL` when building (`deploy/deploy.sh` does this). `robots.txt` and the sitemaps are generated from it.
 3. **Listings**: see "Listings (CREA DDF®)" below.
 4. **Slack leads**: see "Lead forms → Slack" below.
-5. **Photo and page text**: put your headshot in `public/agent.jpg`, then edit **`src/config/content.ts`** (headshot path, home intro, testimonials, bio). Everything marked `⚠️ PLACEHOLDER` needs your real content.
+5. **Photo and page text**: your headshot is `src/assets/agent-headshot.png` (replace the file to change it). Edit **`src/config/content.ts`** for the home intro, testimonials and bio. Everything marked `⚠️ PLACEHOLDER` needs your real content.
 6. **Share image**: `node scripts/make-og.mjs "Your Name"` regenerates `public/og-default.png`.
 7. **Content**: review the community copy in `src/content/communities/`. The brokerage logo is `src/assets/brokerage-logo.webp`.
 

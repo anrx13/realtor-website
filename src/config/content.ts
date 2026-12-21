@@ -9,14 +9,16 @@
  *  (RECA advertising rules). Remove any you can't back up.
  * ─────────────────────────────────────────────────────────────
  */
+import type { ImageMetadata } from 'astro';
 import { site } from './site';
+import headshotPhoto from '@/assets/agent-headshot.png';
 
 /**
- * Your headshot, shown on the home page and the About page.
- * ⚠️ PLACEHOLDER: put a photo in /public (portrait, about 800×1000 px, e.g. /public/agent.jpg)
- * and set this to '/agent.jpg'. While it's empty, a "Your headshot here" box is shown.
+ * Your headshot, shown on the home page and the About page (resized and converted to WebP at build).
+ * To change it, replace src/assets/agent-headshot.png (portrait, at least 800 px wide).
+ * Set to undefined to show a "Your headshot here" box instead.
  */
-export const headshot = '';
+export const headshot: ImageMetadata | undefined = headshotPhoto;
 
 /* ───────────── Home page ───────────── */
 
