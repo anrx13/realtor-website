@@ -44,9 +44,13 @@ const photo = l.photos[0];
       <a href={href} class="hover:text-accent">{l.address}</a>
     </h3>
     <p class="mb-4 text-sm text-muted">{[l.community, l.city].filter(Boolean).join(', ')}</p>
-    <div class="mt-auto flex items-end justify-between gap-3 border-t border-line pt-3">
-      <DdfAttribution brokerage={l.brokerage} realtorCaUrl={l.realtorCaUrl} compact />
-      {l.mlsNumber && <p class="shrink-0 text-xs text-muted">MLS® {l.mlsNumber}</p>}
+    {/* CREA DDF® Rule 6(a): brokerage name + "Powered by REALTOR.ca" link to this listing are required on every card. */}
+    <div class="mt-auto space-y-1 border-t border-line pt-3">
+      <DdfAttribution brokerage={l.brokerage} realtorCaUrl={l.realtorCaUrl} show="brokerage" compact />
+      <div class="flex flex-wrap items-center gap-x-1.5 text-[11px] text-muted">
+        {l.mlsNumber && <><span>MLS® {l.mlsNumber}</span><span aria-hidden="true">·</span></>}
+        <DdfAttribution realtorCaUrl={l.realtorCaUrl} show="link" compact class="text-[11px]" />
+      </div>
     </div>
   </div>
 </article>

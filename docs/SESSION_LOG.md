@@ -37,6 +37,7 @@ Read it with `CLAUDE.md` (how the project works) and `crea_DDF.md` (CREA rules a
   - added `CLAUDE.md`
   - updated `README.md` (points to the docs; quick start uses `--env-file`)
   - added this log
+- **Listing cards:** the owner asked whether every card needs "Powered by REALTOR.ca". It does: Rule 6(a)(i) requires it on all displayed listing content, with a link to that listing. It stays on every card but is now a quieter line: `MLS® # · Powered by REALTOR.ca` at 11 px, under "Listed by".
 - Commit `5d62461` "Keep REALTOR.ca link compliant and add project docs" is on `main`. The owner pushed it.
 
 ### Key decisions and why

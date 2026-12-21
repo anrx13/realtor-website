@@ -11,11 +11,13 @@ interface Props {
   realtorCaUrl: string;
   compact?: boolean;
   show?: 'both' | 'brokerage' | 'link';
+  /** Text-size class that replaces the default (e.g. `text-[11px]` on listing cards). */
+  class?: string;
 }
-const { brokerage, realtorCaUrl, compact = false, show = 'both' } = Astro.props;
+const { brokerage, realtorCaUrl, compact = false, show = 'both', class: sizeClass } = Astro.props;
 ---
 
-<div class:list={['text-muted', compact ? 'text-xs' : 'text-sm']}>
+<div class:list={['text-muted', sizeClass ?? (compact ? 'text-xs' : 'text-sm')]}>
   {show !== 'link' && <p>Listed by <span class="font-medium text-ink-soft">{brokerage ?? 'a member brokerage (see REALTOR.ca)'}</span></p>}
   {
     show !== 'brokerage' && (
