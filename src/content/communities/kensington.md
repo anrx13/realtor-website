@@ -1,6 +1,7 @@
 ---
 name: Kensington
 city: Calgary
+ddfCommunities: [Hillhurst, West Hillhurst, Sunnyside]
 region: Calgary – Inner City
 seoTitle: Kensington Calgary Homes for Sale (Hillhurst & Sunnyside)
 seoDescription: Browse Kensington, Hillhurst and Sunnyside homes for sale in Calgary. Live MLS® listings, infills, condos and a local neighbourhood guide.

@@ -1,0 +1,21 @@
+---
+interface Props {
+  count?: number;
+}
+const { count = 3 } = Astro.props;
+---
+
+<div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true" aria-label="Loading listings">
+  {
+    Array.from({ length: count }, () => (
+      <div class="card animate-pulse overflow-hidden">
+        <div class="aspect-[4/3] bg-sand" />
+        <div class="space-y-3 p-5">
+          <div class="h-6 w-1/2 rounded bg-sand" />
+          <div class="h-4 w-3/4 rounded bg-sand" />
+          <div class="h-4 w-2/3 rounded bg-sand" />
+        </div>
+      </div>
+    ))
+  }
+</div>

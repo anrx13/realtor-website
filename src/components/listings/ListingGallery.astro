@@ -1,0 +1,59 @@
+---
+/**
+ * Photo gallery: a large main photo plus a scrollable thumbnail strip. Clicking a thumbnail swaps the main photo.
+ * Photos use object-contain so CREA's watermark is never cropped (DDF® Rule 6(a)(iii)).
+ */
+import Icon from '@/components/Icon.astro';
+
+interface Props {
+  photos: { url: string; caption?: string }[];
+  alt: string;
+}
+const { photos, alt } = Astro.props;
+---
+
+{
+  photos.length === 0 ? (
+    <div class="flex aspect-[16/10] items-center justify-center rounded-2xl bg-sand text-muted">
+      <Icon name="camera" class="h-10 w-10" />
+    </div>
+  ) : (
+    <div data-gallery>
+      <div class="aspect-[16/10] overflow-hidden rounded-2xl bg-sand">
+        <img data-gallery-main src={photos[0].url} alt={photos[0].caption ?? alt} referrerpolicy="no-referrer" fetchpriority="high" class="h-full w-full object-contain" />
+      </div>
+      {photos.length > 1 && (
+        <ul class="mt-3 flex gap-2 overflow-x-auto pb-2">
+          {photos.map((p, i) => (
+            <li class="shrink-0">
+              <button
+                type="button"
+                data-gallery-thumb={p.url}
+                data-caption={p.caption ?? `${alt} – photo ${i + 1}`}
+                aria-label={`Show photo ${i + 1} of ${photos.length}`}
+                class="block h-16 w-24 overflow-hidden rounded-lg border-2 border-transparent focus:border-accent aria-pressed:border-accent"
+                aria-pressed={i === 0 ? 'true' : 'false'}
+              >
+                <img src={p.url} alt="" loading="lazy" referrerpolicy="no-referrer" class="h-full w-full object-contain" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((g) => {
+    const main = g.querySelector<HTMLImageElement>('[data-gallery-main]')!;
+    const thumbs = g.querySelectorAll<HTMLButtonElement>('[data-gallery-thumb]');
+    thumbs.forEach((t) =>
+      t.addEventListener('click', () => {
+        main.src = t.dataset.galleryThumb!;
+        main.alt = t.dataset.caption ?? '';
+        thumbs.forEach((o) => o.setAttribute('aria-pressed', String(o === t)));
+      }),
+    );
+  });
+</script>

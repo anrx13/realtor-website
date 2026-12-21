@@ -1,6 +1,7 @@
 ---
 name: Bridgeland
 city: Calgary
+ddfCommunities: [Bridgeland/Riverside]
 region: Calgary – Inner City
 seoTitle: Bridgeland Calgary Homes & Condos for Sale
 seoDescription: Search Bridgeland-Riverside homes, infills and condos for sale in Calgary. Live MLS® listings and a guide to one of Calgary's trendiest communities.

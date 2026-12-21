@@ -1,0 +1,154 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import LeadForm from '@/components/LeadForm.astro';
+import WhatsAppButton from '@/components/WhatsAppButton.astro';
+import Icon from '@/components/Icon.astro';
+import DdfAttribution from '@/components/listings/DdfAttribution.astro';
+import TermsNotice from '@/components/listings/TermsNotice.astro';
+import ListingGallery from '@/components/listings/ListingGallery.astro';
+import ListingMap from '@/components/listings/ListingMap.astro';
+import { getListing, ddfConfigured, type Listing } from '@/lib/listings';
+import { formatArea, formatPrice, idFromSlug, listingPath } from '@/lib/ddf/mapper';
+import { listingSchema, absoluteUrl } from '@/lib/schema';
+import { site } from '@/config/site';
+
+export const prerender = false;
+
+const id = idFromSlug(Astro.params.id ?? '');
+let listing: Listing | null = null;
+let error = false;
+if (id && ddfConfigured()) {
+  try {
+    listing = await getListing(id);
+  } catch (e) {
+    console.error('[listing]', id, e);
+    error = true;
+  }
+}
+
+if (listing) {
+  // One URL per listing: fix up old or mistyped slugs.
+  const canonical = listingPath(listing);
+  if (decodeURIComponent(Astro.url.pathname) !== decodeURIComponent(canonical)) return Astro.redirect(canonical, 301);
+  Astro.response.headers.set('Cache-Control', 'public, max-age=120, stale-while-revalidate=600');
+} else {
+  // Sold, expired or withdrawn listings drop out of the feed.
+  Astro.response.status = error ? 503 : 404;
+}
+
+const l = listing;
+const area = l ? formatArea(l) : undefined;
+const place = l ? [l.community, l.city].filter(Boolean).join(', ') : '';
+const facts = l
+  ? ([
+      ['Price', formatPrice(l.price)],
+      ['Bedrooms', l.beds],
+      ['Bathrooms', l.baths !== undefined ? `${l.baths}${l.halfBaths ? ` (${l.halfBaths} half)` : ''}` : undefined],
+      ['Living area', area],
+      ['Property type', l.structureType ?? l.propertyType],
+      ['Year built', l.yearBuilt],
+      ['Community', l.community],
+      ['MLS® number', l.mlsNumber],
+    ].filter(([, v]) => v !== undefined && v !== '') as [string, string | number][])
+  : [];
+const askMessage = l ? `Hi! I'm interested in ${l.address}${l.mlsNumber ? ` (MLS® ${l.mlsNumber})` : ''}. Is it still available?` : undefined;
+---
+
+{
+  l ? (
+    <BaseLayout
+      title={`${l.address}${l.city ? `, ${l.city}` : ''} – ${formatPrice(l.price)}`}
+      description={`${[l.beds !== undefined && `${l.beds} bed`, l.baths !== undefined && `${l.baths} bath`, area].filter(Boolean).join(', ')} ${l.structureType ?? 'home'} for sale in ${place}. MLS® ${l.mlsNumber ?? ''}. View photos, details and map.`.slice(0, 165)}
+      image={l.photos[0]?.url}
+      breadcrumbs={[
+        { name: 'Search Homes', href: '/search' },
+        ...(l.city ? [{ name: l.city, href: `/search?area=${encodeURIComponent(l.city)}` }] : []),
+        { name: l.address, href: listingPath(l) },
+      ]}
+      schema={[listingSchema(l, absoluteUrl(listingPath(l), Astro.site))]}
+      whatsappMessage={askMessage}
+    >
+      <article class="container-x pt-6">
+        <TermsNotice class="mb-6" />
+        <header class="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+          <div>
+            <h1 class="text-2xl font-semibold sm:text-3xl">{l.address}</h1>
+            <p class="mt-1 flex items-center gap-1.5 text-ink-soft"><Icon name="pin" class="h-4 w-4 text-accent" />{[place, l.province, l.postalCode].filter(Boolean).join(', ')}</p>
+          </div>
+          <div class="lg:text-right">
+            <p class="font-display text-3xl font-semibold sm:text-4xl">{formatPrice(l.price)}</p>
+            <p class="text-sm text-ink-soft">{[l.beds !== undefined && `${l.beds} bed`, l.baths !== undefined && `${l.baths} bath`, area].filter(Boolean).join(' · ')}</p>
+          </div>
+        </header>
+
+        <div class="mt-6 grid gap-10 lg:grid-cols-12">
+          <div class="lg:col-span-8">
+            <ListingGallery photos={l.photos} alt={`${l.address}, ${l.city ?? ''}`} />
+
+            <div class="mt-6 rounded-2xl border border-line bg-sand/40 p-4">
+              <DdfAttribution brokerage={l.brokerage} realtorCaUrl={l.realtorCaUrl} />
+            </div>
+
+            <section class="mt-10">
+              <h2 class="text-xl font-semibold">Property details</h2>
+              <dl class="mt-4 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3">
+                {facts.map(([k, v]) => (
+                  <div>
+                    <dt class="text-xs uppercase tracking-wider text-muted">{k}</dt>
+                    <dd class="mt-1 font-medium">{v}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+
+            {l.remarks && (
+              <section class="mt-10">
+                <h2 class="text-xl font-semibold">About this home</h2>
+                <p class="mt-4 whitespace-pre-line leading-relaxed text-ink-soft">{l.remarks}</p>
+              </section>
+            )}
+
+            {l.lat !== undefined && (
+              <section class="mt-10">
+                <h2 class="text-xl font-semibold">Location</h2>
+                <div class="mt-4"><ListingMap listings={[l]} height="360px" /></div>
+              </section>
+            )}
+
+            <p class="mt-10 text-xs text-muted">
+              Listing information is provided by the listing brokerage via CREA's DDF® and is deemed reliable but not guaranteed.
+              {l.updatedAt && <> Last updated {new Date(l.updatedAt).toLocaleDateString('en-CA', { dateStyle: 'medium' })}.</>}
+            </p>
+          </div>
+
+          <aside class="lg:col-span-4">
+            <div class="space-y-4 lg:sticky lg:top-24">
+              <LeadForm
+                source={`Listing: ${l.address}${l.mlsNumber ? ` (MLS® ${l.mlsNumber})` : ''}`}
+                variant="buyer"
+                heading="Book a showing"
+                subheading={`Ask ${site.agentName} about this home, or book a private tour.`}
+                submitLabel="Request info"
+                defaultMessage={askMessage}
+              />
+              <WhatsAppButton variant="inline" label="Ask on WhatsApp" message={askMessage} />
+            </div>
+          </aside>
+        </div>
+      </article>
+    </BaseLayout>
+  ) : (
+    <BaseLayout title="Listing not available" description="This listing is no longer available." noindex>
+      <section class="container-x py-20 text-center">
+        <h1 class="text-3xl font-semibold">{error ? 'Listings are temporarily unavailable' : 'This listing is no longer available'}</h1>
+        <p class="mx-auto mt-4 max-w-xl text-ink-soft">
+          {error ? 'Please try again in a few minutes.' : 'It may have sold or been taken off the market. Here are some ways to keep looking:'}
+        </p>
+        <div class="mt-8 flex flex-wrap justify-center gap-3">
+          <a href="/search" class="btn-primary">Search current listings</a>
+          <a href="/contact" class="btn-outline">Ask about similar homes</a>
+        </div>
+      </section>
+    </BaseLayout>
+  )
+}

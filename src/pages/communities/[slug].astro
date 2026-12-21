@@ -1,7 +1,8 @@
 ---
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import IdxFrame from '@/components/IdxFrame.astro';
+import LiveListings from '@/components/listings/LiveListings.astro';
+import ListingsSkeleton from '@/components/listings/ListingsSkeleton.astro';
 import LeadForm from '@/components/LeadForm.astro';
 import FAQ from '@/components/FAQ.astro';
 import CommunityCard from '@/components/CommunityCard.astro';
@@ -17,7 +18,7 @@ export async function getStaticPaths() {
 
 interface Props { community: CollectionEntry<'communities'> }
 const { community } = Astro.props;
-const { name, city, region, seoTitle, seoDescription, summary, homeTypes, highlights, schools, faq } = community.data;
+const { name, city, ddfCommunities, region, seoTitle, seoDescription, summary, homeTypes, highlights, schools, faq } = community.data;
 const { Content } = await render(community);
 
 const all = await getCollection('communities');
@@ -109,8 +110,10 @@ const placeSchema = {
 
   <section id="listings" class="container-x mt-16 scroll-mt-24">
     <h2 class="text-2xl font-semibold sm:text-3xl">Current {name} listings</h2>
-    <p class="mb-6 mt-2 text-ink-soft">Use the search filters to select <strong>{name}</strong> under community/city and refine by price, beds and property type.</p>
-    <IdxFrame title={`${name} MLS® listings search`} height="900px" />
+    <p class="mb-6 mt-2 text-ink-soft">The newest active MLS® listings in {name}, updated throughout the day.</p>
+    <LiveListings server:defer community={{ name, city, ddfCommunities }} limit={9}>
+      <ListingsSkeleton slot="fallback" />
+    </LiveListings>
   </section>
 
   <div class="container-x mt-16 grid gap-12 lg:grid-cols-12">

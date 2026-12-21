@@ -1,8 +1,11 @@
 ---
 import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import brokerageLogo from '@/assets/brokerage-logo.webp';
 import { nav, site, whatsappLink } from '@/config/site';
 import Logo from './Logo.astro';
 import Icon from './Icon.astro';
+import { TRADEMARK_TEXT } from '@/lib/ddf/legal';
 
 const communities = (await getCollection('communities')).sort((a, b) => a.data.order - b.data.order);
 const year = new Date().getFullYear();
@@ -30,6 +33,7 @@ const socials = Object.entries(site.socials).filter(([, url]) => url);
         {nav.map((item) => <li><a href={item.href} class="hover:text-white">{item.label}</a></li>)}
         <li><a href="/home-valuation" class="hover:text-white">Free Home Valuation</a></li>
         <li><a href="/contact" class="hover:text-white">Contact</a></li>
+        <li><a href="/terms" class="hover:text-white">Terms of Use</a></li>
       </ul>
     </div>
 
@@ -43,11 +47,14 @@ const socials = Object.entries(site.socials).filter(([, url]) => url);
 
   <div class="border-t border-white/10">
     <div class="container-x space-y-4 py-8 text-xs leading-relaxed text-white/50">
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
+        <Image src={brokerageLogo} alt={site.brokerage} height={64} densities={[1, 2]} class="h-16 w-auto rounded bg-white p-2" />
+        <p class="text-sm text-white/70">
+          {site.agentName}, REALTOR® · <span class="font-medium text-white">{site.brokerage}</span> · {site.licenseNote}. Not intended to solicit buyers or sellers currently under contract.
+        </p>
+      </div>
       <p>
-        {site.agentName}, REALTOR® · {site.brokerage} · {site.licenseNote}. Not intended to solicit buyers or sellers currently under contract.
-      </p>
-      <p>
-        The trademarks MLS®, Multiple Listing Service® and the associated logos are owned by The Canadian Real Estate Association (CREA) and identify the quality of services provided by real estate professionals who are members of CREA. The trademarks REALTOR®, REALTORS® and the REALTOR® logo are controlled by CREA and identify real estate professionals who are members of CREA. Listing data is provided by Pillar 9™ Technologies Inc. via IDX and is deemed reliable but not guaranteed accurate.
+        {TRADEMARK_TEXT} Listing content is provided by members of CREA through the DDF® (Data Distribution Facility) and is deemed reliable but not guaranteed accurate. Each listing is presented by its listing brokerage. Use of this site is subject to our <a href="/terms" class="underline hover:text-white">Terms of Use</a>.
       </p>
       <div class="flex flex-col gap-3 pt-2 sm:flex-row sm:items-center sm:justify-between">
         <p>© {year} {site.agentName}. All rights reserved.</p>

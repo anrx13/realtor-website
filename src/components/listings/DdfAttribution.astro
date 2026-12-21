@@ -1,0 +1,25 @@
+---
+/**
+ * CREA DDF® attribution, required with every listing display:
+ * the listing brokerage and a "Powered by REALTOR.ca" link to the listing on REALTOR.ca.
+ */
+interface Props {
+  brokerage?: string;
+  realtorCaUrl: string;
+  compact?: boolean;
+}
+const { brokerage, realtorCaUrl, compact = false } = Astro.props;
+---
+
+<div class:list={['text-muted', compact ? 'text-xs' : 'text-sm']}>
+  <p>Listed by <span class="font-medium text-ink-soft">{brokerage ?? 'a member brokerage (see REALTOR.ca)'}</span></p>
+  <a
+    href={realtorCaUrl}
+    target="_blank"
+    rel="noopener"
+    class="mt-1 inline-flex items-center gap-1 font-medium text-[#d52228] hover:underline"
+    aria-label="View this listing on REALTOR.ca"
+  >
+    Powered by REALTOR.ca
+  </a>
+</div>

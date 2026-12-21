@@ -1,0 +1,89 @@
+---
+/** Leaflet + OpenStreetMap map of listings. Leaflet loads only when the map scrolls into view. */
+import type { Listing } from '@/lib/listings';
+import { formatPrice, listingPath } from '@/lib/ddf/mapper';
+
+interface Props {
+  listings: Listing[];
+  height?: string;
+  /** Zoom used when there's a single marker (detail page). */
+  zoom?: number;
+}
+const { listings, height = '420px', zoom = 15 } = Astro.props;
+
+const points = listings
+  .filter((l) => l.lat !== undefined && l.lng !== undefined)
+  .map((l) => ({ lat: l.lat!, lng: l.lng!, label: formatPrice(l.price), address: l.address, href: listingPath(l) }));
+---
+
+{
+  points.length > 0 && (
+    <div
+      data-listing-map={JSON.stringify(points)}
+      data-zoom={zoom}
+      style={`height:${height}`}
+      class="relative z-0 w-full overflow-hidden rounded-2xl border border-line bg-sand"
+      role="region"
+      aria-label="Map of listings"
+    />
+  )
+}
+
+<script>
+  import 'leaflet/dist/leaflet.css';
+
+  type Point = { lat: number; lng: number; label: string; address: string; href: string };
+  const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+  async function init(el: HTMLElement) {
+    const L = (await import('leaflet')).default;
+    const points: Point[] = JSON.parse(el.dataset.listingMap!);
+    const map = L.map(el, { scrollWheelZoom: false });
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    }).addTo(map);
+
+    const markers = points.map((p) =>
+      L.marker([p.lat, p.lng], {
+        icon: L.divIcon({
+          className: '',
+          html: `<span class="listing-pin">${esc(p.label)}</span>`,
+          iconSize: undefined,
+        }),
+        title: p.address,
+      })
+        .bindPopup(`<a href="${esc(p.href)}"><strong>${esc(p.label)}</strong><br>${esc(p.address)}</a>`)
+        .addTo(map),
+    );
+
+    if (points.length === 1) map.setView([points[0].lat, points[0].lng], Number(el.dataset.zoom) || 15);
+    else map.fitBounds(L.featureGroup(markers).getBounds(), { padding: [30, 30], maxZoom: 15 });
+  }
+
+  const io = new IntersectionObserver(
+    (entries) =>
+      entries.forEach((e) => {
+        if (e.isIntersecting) {
+          io.unobserve(e.target);
+          init(e.target as HTMLElement);
+        }
+      }),
+    { rootMargin: '200px 0px' },
+  );
+  document.querySelectorAll<HTMLElement>('[data-listing-map]').forEach((el) => io.observe(el));
+</script>
+
+<style is:global>
+  .listing-pin {
+    display: inline-block;
+    transform: translate(-50%, -100%);
+    white-space: nowrap;
+    border-radius: 9999px;
+    background: var(--color-ink, #0f2238);
+    color: #fff;
+    font: 600 12px/1 system-ui, sans-serif;
+    padding: 5px 8px;
+    box-shadow: 0 2px 6px rgb(0 0 0 / 0.3);
+  }
+</style>

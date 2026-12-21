@@ -1,0 +1,66 @@
+---
+/**
+ * Terms of Use. CREA DDF® Rule 6(d) requires National Shared Pool websites to have consumers
+ * agree to terms of use containing texts a–d before they access listings. This site uses the
+ * browse-wrap option: a prominent notice next to every listing display links here.
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { site } from '@/config/site';
+import { COPYRIGHT_TEXT, LIABILITY_TEXT, OPERATOR_TEXT, TRADEMARK_TEXT } from '@/lib/ddf/legal';
+
+const updated = 'December 20, 2026';
+---
+
+<BaseLayout
+  title={`Terms of Use | ${site.agentName}`}
+  description={`Terms of use for ${site.agentName}'s website and its MLS® listing content from CREA's DDF®.`}
+  breadcrumbs={[{ name: 'Terms of Use', href: '/terms' }]}
+>
+  <article class="container-x max-w-3xl pb-8 pt-8 sm:pt-12">
+    <h1 class="text-3xl font-semibold sm:text-4xl">Terms of Use</h1>
+    <p class="mt-2 text-sm text-muted">Last updated {updated}</p>
+
+    <div class="mt-8 space-y-8 leading-relaxed text-ink-soft">
+      <section>
+        <h2 class="text-xl font-semibold text-ink">Agreement</h2>
+        <p class="mt-3">
+          By accessing or using this website, including searching or viewing any property listing, you agree to these Terms of Use.
+          If you do not agree, please do not use this website.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="text-xl font-semibold text-ink">Who operates this website</h2>
+        <p class="mt-3">{OPERATOR_TEXT}</p>
+        <p class="mt-3">{site.licenseNote}. {site.address.street}, {site.address.city}, {site.address.region} {site.address.postalCode}.</p>
+      </section>
+
+      <section>
+        <h2 class="text-xl font-semibold text-ink">Listing content and accuracy</h2>
+        <p class="mt-3">{LIABILITY_TEXT}.</p>
+        <p class="mt-3">
+          Listings are supplied through CREA's Data Distribution Facility (DDF®). Each listing names its listing brokerage
+          and links to the full listing on REALTOR.ca. Information is deemed reliable but is not guaranteed.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="text-xl font-semibold text-ink">Copyright and permitted use</h2>
+        <p class="mt-3">{COPYRIGHT_TEXT}</p>
+      </section>
+
+      <section>
+        <h2 class="text-xl font-semibold text-ink">Trademarks</h2>
+        <p class="mt-3">{TRADEMARK_TEXT}</p>
+      </section>
+
+      <section>
+        <h2 class="text-xl font-semibold text-ink">Contact</h2>
+        <p class="mt-3">
+          Questions about these terms? Email <a href={`mailto:${site.email}`} class="font-medium text-accent underline">{site.email}</a>
+          or call <a href={site.phoneHref} class="font-medium text-accent underline">{site.phone}</a>.
+        </p>
+      </section>
+    </div>
+  </article>
+</BaseLayout>

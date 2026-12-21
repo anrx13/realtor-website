@@ -1,0 +1,37 @@
+---
+interface Props {
+  page: number;
+  pageCount: number;
+  /** Current URL; the page param is swapped in for each link. */
+  url: URL;
+}
+const { page, pageCount, url } = Astro.props;
+
+const href = (p: number) => {
+  const u = new URL(url);
+  if (p <= 1) u.searchParams.delete('page');
+  else u.searchParams.set('page', String(p));
+  return `${u.pathname}${u.search}`;
+};
+
+const nums = [...new Set([1, page - 1, page, page + 1, pageCount])].filter((p) => p >= 1 && p <= pageCount).sort((a, b) => a - b);
+---
+
+{
+  pageCount > 1 && (
+    <nav aria-label="Pagination" class="mt-10 flex flex-wrap items-center justify-center gap-2 text-sm">
+      {page > 1 && <a href={href(page - 1)} rel="prev" class="btn-outline !px-4 !py-2">Previous</a>}
+      {nums.map((p, i) => (
+        <>
+          {i > 0 && p - nums[i - 1] > 1 && <span class="px-1 text-muted">…</span>}
+          {p === page ? (
+            <span aria-current="page" class="rounded-full bg-ink px-4 py-2 font-semibold text-white">{p}</span>
+          ) : (
+            <a href={href(p)} class="rounded-full px-4 py-2 hover:bg-sand">{p}</a>
+          )}
+        </>
+      ))}
+      {page < pageCount && <a href={href(page + 1)} rel="next" class="btn-outline !px-4 !py-2">Next</a>}
+    </nav>
+  )
+}

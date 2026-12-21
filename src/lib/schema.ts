@@ -74,3 +74,39 @@ export function cleanPath(pathname: string) {
   const p = pathname.replace(/\.html$/, '').replace(/\/index$/, '').replace(/\/$/, '');
   return p || '/';
 }
+
+/** schema.org RealEstateListing for a DDF listing detail page. */
+export function listingSchema(
+  l: {
+    address: string; city?: string; province?: string; postalCode?: string; price?: number; beds?: number; baths?: number;
+    livingArea?: number; lat?: number; lng?: number; remarks?: string; photos: { url: string }[]; listedAt?: string; mlsNumber?: string;
+  },
+  pageUrl: string,
+) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'RealEstateListing',
+    name: [l.address, l.city].filter(Boolean).join(', '),
+    url: pageUrl,
+    description: l.remarks,
+    image: l.photos.slice(0, 10).map((p) => p.url),
+    datePosted: l.listedAt,
+    identifier: l.mlsNumber,
+    offers: l.price !== undefined ? { '@type': 'Offer', price: l.price, priceCurrency: 'CAD', availability: 'https://schema.org/InStock' } : undefined,
+    about: {
+      '@type': 'SingleFamilyResidence',
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: l.address,
+        addressLocality: l.city,
+        addressRegion: l.province,
+        postalCode: l.postalCode,
+        addressCountry: 'CA',
+      },
+      numberOfRooms: l.beds,
+      numberOfBathroomsTotal: l.baths,
+      floorSize: l.livingArea ? { '@type': 'QuantitativeValue', value: l.livingArea, unitCode: 'FTK' } : undefined,
+      geo: l.lat !== undefined ? { '@type': 'GeoCoordinates', latitude: l.lat, longitude: l.lng } : undefined,
+    },
+  };
+}

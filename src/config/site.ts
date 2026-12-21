@@ -40,9 +40,6 @@ export const site = {
     youtube: '',
   },
 
-  /** Pillar 9 Matrix IDX search URL */
-  idxUrl: 'https://matrix.pillarnine.com/Matrix/public/IDX.aspx?idx=7ecc45d',
-
   /** Default social share image (place in /public). */
   ogImage: '/og-default.png',
 } as const;

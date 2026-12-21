@@ -7,6 +7,11 @@ const communities = defineCollection({
   schema: z.object({
     name: z.string(),
     city: z.string(),
+    /**
+     * MLS® community names (DDF SubdivisionName) to show listings for, when they differ from `name`,
+     * e.g. Kensington → ["Hillhurst", "West Hillhurst"]. Ignored for towns (where name = city).
+     */
+    ddfCommunities: z.array(z.string()).optional(),
     /** Grouping on the hub page, e.g. "Calgary – Inner City", "Surrounding Towns" */
     region: z.string(),
     seoTitle: z.string(),

@@ -1,0 +1,68 @@
+---
+/**
+ * Live DDF listings block for otherwise-static pages. Use it as a server island:
+ *   <LiveListings server:defer community={...}><ListingsSkeleton slot="fallback" /></LiveListings>
+ * The page stays prerendered and this part is rendered on the server per request.
+ */
+import { getCommunityListings, getLatestListings, ddfConfigured, type Listing } from '@/lib/listings';
+import ListingGrid from './ListingGrid.astro';
+import TermsNotice from './TermsNotice.astro';
+
+interface Props {
+  /** Show listings for this community guide; omit for the newest listings overall. */
+  community?: { name: string; city: string; ddfCommunities?: string[] };
+  limit?: number;
+}
+const { community, limit = 6 } = Astro.props;
+
+let listings: Listing[] = [];
+let total = 0;
+let failed = false;
+if (ddfConfigured()) {
+  try {
+    if (community) {
+      const r = await getCommunityListings(community, limit);
+      listings = r.listings;
+      total = r.total;
+    } else {
+      listings = await getLatestListings(limit);
+    }
+  } catch (e) {
+    console.error('[LiveListings]', e);
+    failed = true;
+  }
+}
+
+const params = new URLSearchParams(community ? { area: community.name } : {});
+const searchHref = `/search${params.size ? `?${params}` : ''}`;
+
+// Let nginx / CDNs cache this island briefly.
+Astro.response.headers.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+---
+
+{
+  listings.length > 0 ? (
+    <>
+      <TermsNotice class="mb-6" />
+      <ListingGrid listings={listings} />
+      <div class="mt-8 text-center">
+        <a href={searchHref} class="btn-outline">
+          {community ? `See all ${total > listings.length ? `${total} ` : ''}${community.name} listings` : 'Search all listings'}
+        </a>
+      </div>
+    </>
+  ) : (
+    <div class="card p-8 text-center">
+      <p class="text-ink-soft">
+        {failed
+          ? 'Live listings are temporarily unavailable. Please try again in a few minutes.'
+          : !ddfConfigured()
+            ? 'Live listings are coming soon.'
+            : community
+              ? `No active listings in ${community.name} right now. New homes hit the market every week.`
+              : 'No active listings right now. Check back soon.'}
+      </p>
+      <a href="/contact" class="btn-primary mt-5">Ask me about off-market options</a>
+    </div>
+  )
+}

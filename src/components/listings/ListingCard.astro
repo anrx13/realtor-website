@@ -1,0 +1,52 @@
+---
+import type { Listing } from '@/lib/listings';
+import { formatArea, formatPrice, listingPath } from '@/lib/ddf/mapper';
+import DdfAttribution from './DdfAttribution.astro';
+import Icon from '@/components/Icon.astro';
+
+interface Props {
+  listing: Listing;
+  eager?: boolean;
+}
+const { listing: l, eager = false } = Astro.props;
+const href = listingPath(l);
+const area = formatArea(l);
+const photo = l.photos[0];
+---
+
+<article class="card group flex flex-col overflow-hidden" data-listing-id={l.id}>
+  <a href={href} class="relative block aspect-[4/3] overflow-hidden bg-sand">
+    {/* object-contain, not cover: cropping could hide CREA's photo watermark (DDF® Rule 6(a)(iii)). */}
+    {
+      photo ? (
+        <img
+          src={photo.url}
+          alt={`${l.address}${l.city ? `, ${l.city}` : ''}`}
+          loading={eager ? 'eager' : 'lazy'}
+          decoding="async"
+          referrerpolicy="no-referrer"
+          class="h-full w-full object-contain"
+        />
+      ) : (
+        <div class="flex h-full items-center justify-center text-muted">
+          <Icon name="camera" class="h-8 w-8" />
+        </div>
+      )
+    }
+    {l.photos.length > 1 && <span class="absolute bottom-2 right-2 rounded-full bg-black/60 px-2 py-0.5 text-xs text-white">{l.photos.length} photos</span>}
+  </a>
+  <div class="flex flex-1 flex-col p-5">
+    <p class="font-display text-2xl font-semibold text-ink">{formatPrice(l.price)}</p>
+    <p class="mt-1 text-sm text-ink-soft">
+      {[l.beds !== undefined && `${l.beds} bd`, l.baths !== undefined && `${l.baths} ba`, area].filter(Boolean).join(' · ')}
+    </p>
+    <h3 class="mt-2 font-sans text-base font-semibold leading-snug">
+      <a href={href} class="hover:text-accent">{l.address}</a>
+    </h3>
+    <p class="mb-4 text-sm text-muted">{[l.community, l.city].filter(Boolean).join(', ')}</p>
+    <div class="mt-auto flex items-end justify-between gap-3 border-t border-line pt-3">
+      <DdfAttribution brokerage={l.brokerage} realtorCaUrl={l.realtorCaUrl} compact />
+      {l.mlsNumber && <p class="shrink-0 text-xs text-muted">MLS® {l.mlsNumber}</p>}
+    </div>
+  </div>
+</article>

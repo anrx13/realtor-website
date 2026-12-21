@@ -1,0 +1,27 @@
+# systemd unit for the Astro Node server (listings, search, server islands).
+# Installed to /etc/systemd/system/realestate.service by deploy/setup-server.sh
+# (__USER__ is replaced with DEPLOY_USER).
+[Unit]
+Description=Real estate website (Astro Node server)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=__USER__
+WorkingDirectory=/var/www/realestate/current
+ExecStart=/usr/bin/env node /var/www/realestate/current/server/entry.mjs
+Environment=NODE_ENV=production
+Environment=HOST=127.0.0.1
+Environment=PORT=4321
+# DDF_CLIENT_ID / DDF_CLIENT_SECRET (optional DDF_CITIES) and SLACK_WEBHOOK_URL, written by deploy/deploy.sh
+EnvironmentFile=-/var/www/realestate/shared/.env
+Restart=always
+RestartSec=3
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

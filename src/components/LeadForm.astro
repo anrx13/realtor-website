@@ -119,8 +119,7 @@ const uid = `lf-${Math.random().toString(36).slice(2, 8)}`;
 </form>
 
 <script>
-  import { PUBLIC_SLACK_WEBHOOK_URL } from 'astro:env/client';
-  import { EMAIL_RE, formToRecord, slackPayload } from '@/lib/slack';
+  import { EMAIL_RE, formToRecord } from '@/lib/slack';
 
   document.querySelectorAll<HTMLFormElement>('[data-lead-form]').forEach((form) => {
     form.addEventListener('submit', async (e) => {
@@ -141,23 +140,22 @@ const uid = `lf-${Math.random().toString(36).slice(2, 8)}`;
       if (!data.name || !EMAIL_RE.test(data.email ?? '')) {
         return show('Please provide your name and a valid email.', false);
       }
-      if (!PUBLIC_SLACK_WEBHOOK_URL) {
-        console.warn('[lead] PUBLIC_SLACK_WEBHOOK_URL is not set', data);
-        return show('The form isn’t connected yet. Please call, email or message on WhatsApp.', false);
-      }
 
       const original = button.textContent;
       button.disabled = true;
       button.textContent = 'Sending…';
       try {
-        // Slack webhooks don't support CORS. A form-encoded "payload" field is a CORS-simple
-        // request, so it's sent without a preflight. The response is opaque in no-cors mode.
-        await fetch(PUBLIC_SLACK_WEBHOOK_URL, {
+        // The server forwards the lead to Slack; the webhook URL never reaches the browser.
+        const res = await fetch('/api/lead', {
           method: 'POST',
-          mode: 'no-cors',
-          body: new URLSearchParams({ payload: JSON.stringify(slackPayload(data, location.origin + location.pathname)) }),
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data),
         });
-        success();
+        if (res.ok) return success();
+        if (res.status === 429) return show('You’ve sent a few messages already. Please call or message on WhatsApp instead.', false);
+        if (res.status === 422) return show('Please provide your name and a valid email.', false);
+        if (res.status === 503) return show('The form isn’t connected yet. Please call, email or message on WhatsApp.', false);
+        show('Something went wrong. Please try again, or reach out by phone or WhatsApp.', false);
       } catch {
         show('Something went wrong. Please try again, or reach out by phone or WhatsApp.', false);
       } finally {

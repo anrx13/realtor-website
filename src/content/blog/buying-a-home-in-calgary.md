@@ -28,7 +28,7 @@ Not sure which area suits you? Explore our [community guides](/communities) for 
 
 ## 3. Search listings and tour homes
 
-Use our [live MLS® search](/search) to browse every listing on the Pillar 9 system, the MLS® used by Calgary-area REALTORS®. Save searches and get alerts so you never miss a new listing.
+Use our [live MLS® search](/search) to browse active Calgary-area listings with photos, maps and filters for price, beds and property type. Tell me what you're looking for and I'll send you new matches as soon as they hit the market.
 
 When touring, look past staging and focus on layout, condition, natural light and location. Take notes and photos to compare later.
 

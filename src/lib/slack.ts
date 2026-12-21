@@ -1,4 +1,7 @@
-/** Builds the Slack Block Kit message for a website lead. Browser-safe (no Node APIs). */
+/**
+ * Lead-form helpers shared by the browser (validation) and the /api/lead endpoint (Slack message).
+ * Browser-safe: no Node APIs and no secrets.
+ */
 
 const FIELDS: Record<string, string> = {
   name: 'Name',
@@ -12,10 +15,13 @@ const FIELDS: Record<string, string> = {
   message: 'Message',
 };
 
+/** Form fields accepted by /api/lead (plus `source`). */
+export const LEAD_FIELDS = Object.keys(FIELDS);
+
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 /** Stricter pattern for emails embedded inside Slack link syntax. */
 const SAFE_EMAIL_RE = /^[\w.+-]+@[\w-]+(\.[\w-]+)+$/;
-const MAX_LEN = 2000;
+export const MAX_LEN = 2000;
 
 /** Escape Slack mrkdwn control characters so user input can't inject links or @channel mentions. */
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

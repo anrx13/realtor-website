@@ -1,24 +1,96 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import IdxFrame from '@/components/IdxFrame.astro';
 import WhatsAppButton from '@/components/WhatsAppButton.astro';
+import ListingFilters from '@/components/listings/ListingFilters.astro';
+import ListingGrid from '@/components/listings/ListingGrid.astro';
+import ListingMap from '@/components/listings/ListingMap.astro';
+import Pagination from '@/components/listings/Pagination.astro';
+import TermsNotice from '@/components/listings/TermsNotice.astro';
+import {
+  searchListings,
+  ddfConfigured,
+  CITIES,
+  PROPERTY_TYPES,
+  SORTS,
+  type SearchQuery,
+  type SearchResult,
+  type PropertyTypeKey,
+  type SortKey,
+} from '@/lib/listings';
 
-const communities = await getCollection('communities');
-const areaMap = Object.fromEntries(communities.map((c) => [c.data.name.toLowerCase(), c.id]));
+export const prerender = false;
+
+const url = Astro.url;
+const q = url.searchParams;
+const int = (k: string) => {
+  const n = parseInt(q.get(k) ?? '', 10);
+  return Number.isFinite(n) && n > 0 ? n : undefined;
+};
+
+const communities = (await getCollection('communities')).sort((a, b) => a.data.order - b.data.order);
+
+// Resolve the free-text "area" into a community guide, a city, or a DDF neighbourhood name.
+const area = (q.get('area') ?? '').trim();
+const areaLc = area.toLowerCase();
+const guide = area ? communities.find((c) => c.data.name.toLowerCase() === areaLc) : undefined;
+const city = area ? CITIES.find((c) => c.toLowerCase() === areaLc) : undefined;
+
+const query: SearchQuery = {
+  minPrice: int('min'),
+  maxPrice: int('max'),
+  beds: int('beds'),
+  baths: int('baths'),
+  type: (q.get('type') ?? '') in PROPERTY_TYPES ? (q.get('type') as PropertyTypeKey) : undefined,
+  sort: (q.get('sort') ?? '') in SORTS ? (q.get('sort') as SortKey) : undefined,
+  page: int('page'),
+};
+if (guide) {
+  const isTown = guide.data.city.toLowerCase() === guide.data.name.toLowerCase();
+  query.cities = [guide.data.city];
+  if (!isTown) query.communities = guide.data.ddfCommunities ?? [guide.data.name];
+} else if (city) {
+  query.cities = [city];
+} else if (area) {
+  // Unknown area: treat it as a neighbourhood name, title-cased like the MLS® data.
+  query.communities = [area.replace(/\b\w/g, (ch) => ch.toUpperCase())];
+}
+
+let result: SearchResult | undefined;
+let error = false;
+if (ddfConfigured()) {
+  try {
+    result = await searchListings(query);
+  } catch (e) {
+    console.error('[search]', e);
+    error = true;
+  }
+}
+
+// Short shared cache; nginx micro-caches on top of this.
+Astro.response.headers.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+
+const where = guide?.data.name ?? city ?? (area || 'Calgary & area');
+// Filtered result pages share /search as their canonical, so keep them out of the index (community guides rank instead).
+const filtered = [...q.keys()].some((k) => k !== 'page');
+const page = result?.page ?? 1;
+const title = `${where} Homes for Sale${page > 1 ? ` – Page ${page}` : ''} | Live MLS® Listings`;
+const areas = [...new Set([...CITIES, ...communities.map((c) => c.data.name)])];
 ---
 
 <BaseLayout
-  title="Search Calgary Homes for Sale | Live MLS® Listings"
-  description="Search all Calgary, Airdrie, Cochrane, Chestermere, Okotoks and Canmore homes for sale. Live Pillar 9 MLS® listings updated throughout the day."
+  title={title}
+  description={`Browse ${where} homes for sale: live MLS® listings with photos, prices and maps. Filter by price, beds and property type.`}
   breadcrumbs={[{ name: 'Search Homes', href: '/search' }]}
+  noindex={filtered}
 >
   <section class="container-x pb-6 pt-6">
     <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
       <div>
-        <h1 class="text-3xl font-semibold sm:text-4xl">Calgary &amp; area homes for sale</h1>
+        <h1 class="text-3xl font-semibold sm:text-4xl">{where} homes for sale</h1>
         <p class="mt-2 max-w-2xl text-ink-soft">
-          Every active MLS® listing in Calgary and surrounding towns. Use the filters to narrow by price, beds, property type and area.
+          {result ? `${result.total.toLocaleString('en-CA')} active MLS® listings` : 'Active MLS® listings'}, updated throughout the day.
+          {guide && <> Read the <a href={`/communities/${guide.id}`} class="font-medium text-accent underline">{guide.data.name} community guide</a>.</>}
         </p>
       </div>
       <div class="flex flex-wrap gap-3">
@@ -29,32 +101,52 @@ const areaMap = Object.fromEntries(communities.map((c) => [c.data.name.toLowerCa
   </section>
 
   <section class="container-x">
-    <IdxFrame eager height="calc(100vh - 140px)" title="Search all Calgary-area MLS® listings" />
+    <TermsNotice class="mb-4" />
+    <ListingFilters values={q} areas={areas} />
+  </section>
+
+  <section class="container-x mt-8">
+    {
+      result && result.listings.length > 0 ? (
+        <>
+          <ListingMap listings={result.listings} />
+          <div class="mt-8">
+            <ListingGrid listings={result.listings} />
+          </div>
+          <Pagination page={result.page} pageCount={result.pageCount} url={url} />
+        </>
+      ) : (
+        <div class="card p-10 text-center">
+          <p class="text-lg text-ink-soft">
+            {error
+              ? 'Listings are temporarily unavailable. Please try again in a few minutes.'
+              : !ddfConfigured()
+                ? 'Live listings are coming soon.'
+                : filtered
+                  ? 'No listings match those filters. Try widening your price range or area.'
+                  : 'No listings are available right now. Please check back soon.'}
+          </p>
+          <div class="mt-6 flex flex-wrap justify-center gap-3">
+            {filtered && <a href="/search" class="btn-outline">Clear filters</a>}
+            <a href="/contact" class="btn-primary">Tell me what you're looking for</a>
+          </div>
+        </div>
+      )
+    }
   </section>
 
   <section class="container-x mt-12">
     <h2 class="text-xl font-semibold">Popular searches</h2>
     <ul class="mt-4 flex flex-wrap gap-2">
       {
-        communities
-          .sort((a, b) => a.data.order - b.data.order)
-          .map((c) => (
-            <li>
-              <a href={`/communities/${c.id}`} class="inline-block rounded-full border border-line bg-white px-4 py-2 text-sm hover:border-accent hover:text-accent">
-                {c.data.name} homes for sale
-              </a>
-            </li>
-          ))
+        communities.map((c) => (
+          <li>
+            <a href={`/search?area=${encodeURIComponent(c.data.name)}`} class="inline-block rounded-full border border-line bg-white px-4 py-2 text-sm hover:border-accent hover:text-accent">
+              {c.data.name} homes for sale
+            </a>
+          </li>
+        ))
       }
     </ul>
   </section>
-
-  <!-- If the user searched a known community from the homepage, send them to that guide (which embeds the search). -->
-  <script is:inline define:vars={{ areaMap }}>
-    const area = new URLSearchParams(location.search).get('area');
-    if (area) {
-      const slug = areaMap[area.trim().toLowerCase()];
-      if (slug) location.replace('/communities/' + slug);
-    }
-  </script>
 </BaseLayout>

@@ -1,0 +1,57 @@
+---
+/** Plain GET form, so search works without JavaScript and every result page has a shareable URL. */
+import { PROPERTY_TYPES, SORTS } from '@/lib/listings';
+
+interface Props {
+  values: URLSearchParams;
+  areas: string[];
+}
+const { values, areas } = Astro.props;
+const v = (k: string) => values.get(k) ?? '';
+
+const prices = [300000, 400000, 500000, 600000, 750000, 1000000, 1500000, 2000000, 3000000];
+const fmt = (n: number) => (n >= 1e6 ? `$${n / 1e6}M` : `$${n / 1e3}K`);
+---
+
+<form action="/search" method="get" role="search" class="card grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-[2fr_repeat(5,1fr)_auto] lg:items-end">
+  <label class="block sm:col-span-2 lg:col-span-1">
+    <span class="mb-1 block text-xs font-medium text-muted">Community or city</span>
+    <input name="area" value={v('area')} list="search-areas" placeholder="e.g. Kensington, Airdrie" class="input" />
+    <datalist id="search-areas">{areas.map((a) => <option value={a} />)}</datalist>
+  </label>
+  <label class="block">
+    <span class="mb-1 block text-xs font-medium text-muted">Type</span>
+    <select name="type" class="input">
+      <option value="">Any</option>
+      {Object.entries(PROPERTY_TYPES).map(([k, t]) => <option value={k} selected={v('type') === k}>{t.label}</option>)}
+    </select>
+  </label>
+  <label class="block">
+    <span class="mb-1 block text-xs font-medium text-muted">Min price</span>
+    <select name="min" class="input">
+      <option value="">No min</option>
+      {prices.map((p) => <option value={p} selected={v('min') === String(p)}>{fmt(p)}</option>)}
+    </select>
+  </label>
+  <label class="block">
+    <span class="mb-1 block text-xs font-medium text-muted">Max price</span>
+    <select name="max" class="input">
+      <option value="">No max</option>
+      {prices.map((p) => <option value={p} selected={v('max') === String(p)}>{fmt(p)}</option>)}
+    </select>
+  </label>
+  <label class="block">
+    <span class="mb-1 block text-xs font-medium text-muted">Beds</span>
+    <select name="beds" class="input">
+      <option value="">Any</option>
+      {[1, 2, 3, 4, 5].map((n) => <option value={n} selected={v('beds') === String(n)}>{n}+</option>)}
+    </select>
+  </label>
+  <label class="block">
+    <span class="mb-1 block text-xs font-medium text-muted">Sort</span>
+    <select name="sort" class="input">
+      {Object.entries(SORTS).map(([k, s]) => <option value={k} selected={v('sort') === k}>{s.label}</option>)}
+    </select>
+  </label>
+  <button class="btn-primary sm:col-span-2 lg:col-span-1">Search</button>
+</form>

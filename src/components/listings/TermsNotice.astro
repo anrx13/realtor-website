@@ -1,0 +1,16 @@
+---
+/**
+ * Browse-wrap notice for CREA DDF® Rule 6(d)(ii): shown prominently wherever listings appear,
+ * so visitors see the Terms of Use before they browse listings.
+ */
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<p class:list={['rounded-xl border border-line bg-sand/40 px-4 py-3 text-sm text-ink-soft', className]}>
+  By searching or viewing listings on this site, you agree to the
+  <a href="/terms" class="font-medium text-accent underline">Terms of Use</a>.
+  Listing content is for personal, non-commercial use only.
+</p>
