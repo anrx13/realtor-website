@@ -86,7 +86,7 @@ const askMessage = l ? `Hi! I'm interested in ${l.address}${l.mlsNumber ? ` (MLS
             <ListingGallery photos={l.photos} alt={`${l.address}, ${l.city ?? ''}`} />
 
             <div class="mt-6 rounded-2xl border border-line bg-sand/40 p-4">
-              <DdfAttribution brokerage={l.brokerage} realtorCaUrl={l.realtorCaUrl} />
+              <DdfAttribution brokerage={l.brokerage} realtorCaUrl={l.realtorCaUrl} show="brokerage" />
             </div>
 
             <section class="mt-10">
@@ -134,6 +134,11 @@ const askMessage = l ? `Hi! I'm interested in ${l.address}${l.mlsNumber ? ` (MLS
               <WhatsAppButton variant="inline" label="Ask on WhatsApp" message={askMessage} />
             </div>
           </aside>
+        </div>
+
+        <!-- Rule 6(a)(i): REALTOR.ca link to this listing, placed after the contact form -->
+        <div class="mt-10 border-t border-line pt-4">
+          <DdfAttribution realtorCaUrl={l.realtorCaUrl} show="link" compact />
         </div>
       </article>
     </BaseLayout>

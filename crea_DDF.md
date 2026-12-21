@@ -176,7 +176,7 @@ Checked against the code as of 2026-12-20. ✅ met · ⚠️ partly met / needs 
 | **5(k)–(l)** | **Anti-scraping: monitor and block** | ✅ | nginx limits each IP to 60 listing/search requests a minute (burst 40, then 429), returns 403 to common scraping tools, and reads a blocklist (`/etc/nginx/realestate-blocklist.conf`). `deploy/scrape-report.sh` lists the heaviest IPs from the access log. **Run it regularly**, and report suspected scraping to REALTOR.ca or your Board (5(l)). |
 | 3(a) | Don't modify listing content | ✅ | `src/lib/ddf/mapper.ts` passes values through unchanged. No Augmentation. |
 | 3(e) | No AI training on listing content | ✅ | Not done. Consider adding AI-crawler `Disallow` rules for `/listings/` in `robots.txt` |
-| **6(a)(i)** | **"Powered by REALTOR.ca" logo, ≥ 90 px wide, 1:1, linked to the listing** | ❌ | **Currently a text link.** Swap in CREA's official logo image (≥ 90×90) in `src/components/listings/DdfAttribution.astro`, on cards and detail pages. |
+| **6(a)(i)** | **"Powered by REALTOR.ca" logo, ≥ 90 px wide, 1:1, linked to the listing** | ❌ | **Currently a text link.** Swap in CREA's official logo image (≥ 90×90) in `src/components/listings/DdfAttribution.astro`, on cards and detail pages. Must link to the listing itself on REALTOR.ca, not the REALTOR.ca home page. On detail pages it sits at the bottom, after the contact form. |
 | 6(a)(ii) | Listing brokerage name, readable, shown with the listing | ✅ | Card and detail page ("Listed by …"). Brokerage names come from the DDF Office lookup. |
 | 6(a)(iii) | CREA watermarks shown unaltered | ✅ | Cards and the gallery use `object-contain`, so photos are never cropped and the watermark stays visible. |
 | 6(b) | No advertising or co-branding on listing content | ✅ | None |

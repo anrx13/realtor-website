@@ -1,5 +1,7 @@
 # Calgary Real Estate Website
 
+> Starting a new work session? Read **`CLAUDE.md`** (project map, rules, current status) and **`crea_DDF.md`** (CREA DDF® rules and the to-do list).
+
 A fast, SEO-focused real estate site built with **Astro 7 + Tailwind CSS 4**. Listings come live from **CREA's DDF® Web API** (National Shared Pool) and are shown as native, indexable pages: search with filters and a map, a page for each listing, and live listings on every community guide. Marketing pages stay static. Only the listing routes run on a small Node server.
 
 ## Quick start
@@ -10,7 +12,7 @@ npm install
 cp .env.example .env   # add SLACK_WEBHOOK_URL and DDF_CLIENT_ID / DDF_CLIENT_SECRET
 npm run dev            # http://localhost:4321
 npm run build          # type-check + build to dist/client (static) and dist/server (Node)
-npm start              # run the built server
+node --env-file=.env dist/server/entry.mjs   # run the built server with your .env
 ```
 
 ## Make it yours (checklist)
@@ -19,9 +21,9 @@ npm start              # run the built server
 2. **Domain**: set `SITE_URL` when building (`deploy/deploy.sh` does this). `robots.txt` and the sitemaps are generated from it.
 3. **Listings**: see "Listings (CREA DDF®)" below.
 4. **Slack leads**: see "Lead forms → Slack" below.
-5. **Photos**: add `public/agent.jpg` and swap the placeholder blocks in `src/pages/index.astro` and `src/pages/about.astro`.
+5. **Photo and page text**: put your headshot in `public/agent.jpg`, then edit **`src/config/content.ts`** (headshot path, home intro, testimonials, bio). Everything marked `⚠️ PLACEHOLDER` needs your real content.
 6. **Share image**: `node scripts/make-og.mjs "Your Name"` regenerates `public/og-default.png`.
-7. **Content**: replace the placeholder testimonials, bio and stats, and review the community copy in `src/content/communities/`.
+7. **Content**: review the community copy in `src/content/communities/`. The brokerage logo is `src/assets/brokerage-logo.webp`.
 
 ## Adding content (the SEO engine)
 

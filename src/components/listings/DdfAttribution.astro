@@ -1,25 +1,33 @@
 ---
 /**
- * CREA DDF® attribution, required with every listing display:
- * the listing brokerage and a "Powered by REALTOR.ca" link to the listing on REALTOR.ca.
+ * CREA DDF® attribution, required with every listing display (Rule 6(a)):
+ * (ii) the listing brokerage, shown with the listing itself, and
+ * (i) a "Powered by REALTOR.ca" link that must go directly to this listing on REALTOR.ca
+ *     (not the REALTOR.ca home page).
+ * `show` lets the detail page put the brokerage under the photos and the link at the bottom.
  */
 interface Props {
   brokerage?: string;
   realtorCaUrl: string;
   compact?: boolean;
+  show?: 'both' | 'brokerage' | 'link';
 }
-const { brokerage, realtorCaUrl, compact = false } = Astro.props;
+const { brokerage, realtorCaUrl, compact = false, show = 'both' } = Astro.props;
 ---
 
 <div class:list={['text-muted', compact ? 'text-xs' : 'text-sm']}>
-  <p>Listed by <span class="font-medium text-ink-soft">{brokerage ?? 'a member brokerage (see REALTOR.ca)'}</span></p>
-  <a
-    href={realtorCaUrl}
-    target="_blank"
-    rel="noopener"
-    class="mt-1 inline-flex items-center gap-1 font-medium text-[#d52228] hover:underline"
-    aria-label="View this listing on REALTOR.ca"
-  >
-    Powered by REALTOR.ca
-  </a>
+  {show !== 'link' && <p>Listed by <span class="font-medium text-ink-soft">{brokerage ?? 'a member brokerage (see REALTOR.ca)'}</span></p>}
+  {
+    show !== 'brokerage' && (
+      <a
+        href={realtorCaUrl}
+        target="_blank"
+        rel="noopener"
+        class:list={['inline-flex items-center gap-1 text-muted underline-offset-2 hover:underline', show === 'both' && 'mt-1']}
+        aria-label="View this listing on REALTOR.ca"
+      >
+        Powered by REALTOR.ca
+      </a>
+    )
+  }
 </div>
