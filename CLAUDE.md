@@ -7,6 +7,7 @@ Marketing pages are static; listing routes run on a small Node server behind ngi
 Read with this file:
 - `README.md`: setup, env vars, Slack leads, DDF setup, deploy to EC2, domain/HTTPS steps.
 - `crea_DDF.md`: all CREA DDF® rules, plus a table of how this site complies and the **to-do before launch**.
+- `docs/SESSION_LOG.md`: what each past session did and decided, newest first. Add an entry at the top at the end of each session, with no secrets (the repo is public).
 
 ## Commands
 
