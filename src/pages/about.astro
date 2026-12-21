@@ -45,19 +45,6 @@ const personSchema = {
       <div class="prose prose-lg mt-6 max-w-none text-ink-soft">
         {about.bio.map((paragraph) => <p>{paragraph}</p>)}
       </div>
-      {
-        about.stats.length > 0 && (
-          <dl class="mt-8 grid grid-cols-3 gap-4">
-            {about.stats.map(({ number, label }) => (
-              <div class="card p-4 text-center">
-                <dt class="sr-only">{label}</dt>
-                <dd class="font-display text-2xl font-semibold text-ink">{number}</dd>
-                <dd class="mt-1 text-xs text-muted">{label}</dd>
-              </div>
-            ))}
-          </dl>
-        )
-      }
     </div>
   </section>
 

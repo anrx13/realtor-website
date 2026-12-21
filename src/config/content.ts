@@ -1,6 +1,6 @@
 /**
  * ─────────────────────────────────────────────────────────────
- *  PAGE TEXT: edit your bio, stats, testimonials and photo here.
+ *  PAGE TEXT: edit your bio, testimonials and photo here.
  *  Items marked  ⚠️ PLACEHOLDER  are sample text: replace them
  *  with your own before launch. Business details (name, phone,
  *  brokerage, socials) live in ./site.ts.
@@ -52,12 +52,5 @@ export const about = {
     `I'm a REALTOR® with ${site.brokerage}, serving Calgary and the surrounding communities. I got into real estate because I love helping people through one of the biggest decisions of their lives, and doing it with honesty, patience and a clear plan.`,
     "Whether you're a first-time buyer, a growing family, an investor or downsizing, I'll take the time to understand your goals and give you straight answers, even when that means advising you to wait or walk away.",
     "When I'm not showing homes, you'll find me exploring Calgary's restaurants, hiking in Kananaskis, or cheering on the Flames.",
-  ],
-
-  /** Stat boxes under the bio. ⚠️ PLACEHOLDER: use your real numbers, or delete them all to hide the row. */
-  stats: [
-    { number: '100+', label: 'Clients helped' },
-    { number: '5★', label: 'Average review' },
-    { number: '< 1 hr', label: 'Response time' },
   ],
 };
