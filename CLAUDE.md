@@ -95,7 +95,7 @@ Still open (also tracked in `crea_DDF.md` → "To-do before launch"):
 1. **6(a)(i):** swap the text "Powered by REALTOR.ca" link for CREA's **official logo image** (at least 90 px, 1:1) in `DdfAttribution.astro`. *Waiting on the owner for the file.*
 2. **5(c):** integrate the **REALTOR.ca Analytics Web Service API** (listing views and clicks). *Waiting on the API docs from the DDF® Dashboard.*
 3. Replace the `⚠️ PLACEHOLDER` items in `src/config/content.ts` (headshot, testimonials, bio, "100+ Happy clients" badge) and the `socials` in `site.ts`, which are bare instagram.com, facebook.com and linkedin.com URLs.
-4. Confirm the brokerage's exact registered name. The logo says "Luxira Residential & Property Management", but `site.ts` says "Luxira Residential Brokerage".
+4. ~~Confirm the brokerage's exact registered name~~ ✅ Owner confirmed **Luxira Residential Brokerage** (2026-12-20). It now also shows in the header on every page.
 5. Confirm any extra RECA or Pillar 9 advertising disclosures.
 6. Deploy: re-run `deploy/setup-server.sh` (it creates the nginx blocklist file), run `sudo nginx -t` (the nginx config hasn't been tested locally), then, once there's a domain, follow the README domain/HTTPS steps.
 7. After launch, run `deploy/scrape-report.sh` regularly.

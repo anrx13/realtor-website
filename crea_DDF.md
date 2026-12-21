@@ -181,7 +181,7 @@ Checked against the code as of 2026-12-20. ✅ met · ⚠️ partly met / needs 
 | 6(a)(iii) | CREA watermarks shown unaltered | ✅ | Cards and the gallery use `object-contain`, so photos are never cropped and the watermark stays visible. |
 | 6(b) | No advertising or co-branding on listing content | ✅ | None |
 | 6(c)(i) | MLS®/REALTOR® trademark statement on every page | ✅ | The footer uses CREA's exact 6(d)(i)(a) wording (`src/lib/ddf/legal.ts`). |
-| **6(c)(ii)** | **Controlling brokerage name, brokerage logo, and provincial info on every page** | ✅ | Footer on every page shows the Luxira Residential logo (`src/assets/brokerage-logo.webp`), agent + brokerage name, and the RECA line. |
+| **6(c)(ii)** | **Controlling brokerage name, brokerage logo, and provincial info on every page** | ✅ | The header on every page shows "REALTOR® · Luxira Residential Brokerage" under the agent's name. The footer on every page shows the Luxira Residential logo (`src/assets/brokerage-logo.webp`), agent + brokerage name, and the RECA line. |
 | 6(d) | Terms of use (click-wrap or browse-wrap) with the 4 required texts | ✅ | Browse-wrap: `/terms` has texts a–d (exact wording in `src/lib/ddf/legal.ts`). A "By searching or viewing listings… you agree to the Terms of Use" notice appears above listings on `/search`, every listing page and the home/community listing blocks. It is also linked in the footer. |
 | 7 | Only objective filters on which listings are shown | ✅ | The site limits by city (geography), for-sale only (rentals), and the seller's internet-display flag. Visitor-chosen search filters are fine. |
 | 8(a) | Site accessible to Boards and REALTOR.ca for compliance checks | ✅ | No login wall |
